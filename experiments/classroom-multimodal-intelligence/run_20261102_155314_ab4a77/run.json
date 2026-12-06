@@ -1,0 +1,85 @@
+{
+  "run_id": "run_20261102_155314_ab4a77",
+  "experiment_name": "classroom-multimodal-intelligence",
+  "run_name": "train_random_forest_20261102_155314",
+  "status": "FINISHED",
+  "start_time": "2026-11-02T15:53:14.988774+00:00",
+  "end_time": "2026-11-02T15:53:15.034477+00:00",
+  "params": {
+    "seed": 42,
+    "cv_folds": 3,
+    "num_sessions": 10,
+    "model_type": "random_forest",
+    "feature_schema_version": "1.0.0",
+    "training_windows": 120,
+    "validation_windows": 40,
+    "test_windows": 40
+  },
+  "latest_metrics": {
+    "val_accuracy": 0.9,
+    "val_macro_f1": 0.7174,
+    "test_accuracy": 1.0,
+    "test_macro_f1": 0.6
+  },
+  "metric_history": {
+    "val_accuracy": [
+      {
+        "value": 0.9,
+        "step": 0,
+        "timestamp": "2026-11-02T15:53:14.993591+00:00"
+      }
+    ],
+    "val_macro_f1": [
+      {
+        "value": 0.7174,
+        "step": 0,
+        "timestamp": "2026-11-02T15:53:14.994589+00:00"
+      }
+    ],
+    "test_accuracy": [
+      {
+        "value": 1.0,
+        "step": 0,
+        "timestamp": "2026-11-02T15:53:14.995590+00:00"
+      }
+    ],
+    "test_macro_f1": [
+      {
+        "value": 0.6,
+        "step": 0,
+        "timestamp": "2026-11-02T15:53:14.996589+00:00"
+      }
+    ]
+  },
+  "tags": {
+    "model_type": "random_forest",
+    "schema_version": "1.0.0",
+    "dataset": "synthetic_simulation"
+  },
+  "artifacts": [
+    {
+      "filename": "feature_pipeline.joblib",
+      "rel_path": "artifacts\\feature_pipeline.joblib",
+      "sha256": "befca06635a9e54a7b08e01e58fea8b6210e78d506a9cdd80aa62b2c5bd4c4ea",
+      "size_bytes": 2119
+    },
+    {
+      "filename": "activity_classifier.joblib",
+      "rel_path": "artifacts\\activity_classifier.joblib",
+      "sha256": "527adc4b6ca0cd4ff0633a0ce63c08a80e90fd904d16ef7938785d5f3e036d21",
+      "size_bytes": 210771
+    },
+    {
+      "filename": "anomaly_detector.joblib",
+      "rel_path": "artifacts\\anomaly_detector.joblib",
+      "sha256": "dcdebcf2c524d50c6fd69bb78e07fc4ab50dd44873f0670dc26e61b9954f5991",
+      "size_bytes": 660827
+    },
+    {
+      "filename": "model_metadata.json",
+      "rel_path": "artifacts\\model_metadata.json",
+      "sha256": "626a1806004337848448efc519e973e3ffcd7867520b11c0a413bcc9c5a151d4",
+      "size_bytes": 7659
+    }
+  ]
+}

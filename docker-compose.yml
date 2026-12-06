@@ -1,0 +1,89 @@
+# ==============================================================================
+# OBSERVOX — Production Docker Compose Deployment
+# ==============================================================================
+# Architecture:
+#   - observox-app: Streamlit Observation & Intelligence Web Dashboard (Port 8501)
+#   - observox-api: FastAPI Enterprise REST API & Analytics Service (Port 8000)
+#
+# Deployment Modes:
+#   1. Local Deployment (Edge Classroom Station):
+#      Processes video/audio locally with zero cloud transmission.
+#   2. Cloud Demo Deployment (Isolated Container):
+#      Hardware access disabled; uses Synthetic Classroom Simulation or uploaded
+#      pre-recorded video files.
+# ==============================================================================
+
+version: "3.8"
+
+services:
+  # ----------------------------------------------------------------------------
+  # 1. OBSERVOX Streamlit User Interface
+  # ----------------------------------------------------------------------------
+  observox-app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: observox-app
+    restart: unless-stopped
+    ports:
+      - "${STREAMLIT_PORT:-8501}:8501"
+    environment:
+      - OBSERVOX_ENV=${OBSERVOX_ENV:-production}
+      - OBSERVOX_LOG_LEVEL=${OBSERVOX_LOG_LEVEL:-INFO}
+      - OBSERVOX_DATABASE_PATH=/app/data/observox.db
+      - OBSERVOX_MODELS_DIR=/app/models
+      - OBSERVOX_LOG_DIR=/app/logs
+      - OBSERVOX_EXPORTS_DIR=/app/exports
+      - SECRET_KEY=${SECRET_KEY:-observox-local-dev-secret-key-change-in-prod}
+    volumes:
+      - ./data:/app/data
+      - ./models:/app/models
+      - ./logs:/app/logs
+      - ./exports:/app/exports
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8501/_stcore/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 20s
+    command: ["streamlit", "run", "app.py", "--server.port=8501", "--server.address=0.0.0.0"]
+
+  # ----------------------------------------------------------------------------
+  # 2. OBSERVOX FastAPI Backend & Analytics Service
+  # ----------------------------------------------------------------------------
+  observox-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: observox-api
+    restart: unless-stopped
+    ports:
+      - "${API_PORT:-8000}:8000"
+    environment:
+      - OBSERVOX_ENV=${OBSERVOX_ENV:-production}
+      - OBSERVOX_LOG_LEVEL=${OBSERVOX_LOG_LEVEL:-INFO}
+      - OBSERVOX_DATABASE_PATH=/app/data/observox.db
+      - OBSERVOX_MODELS_DIR=/app/models
+      - OBSERVOX_LOG_DIR=/app/logs
+      - OBSERVOX_EXPORTS_DIR=/app/exports
+      - SECRET_KEY=${SECRET_KEY:-observox-local-dev-secret-key-change-in-prod}
+      - PYTHONPATH=/app/src
+    volumes:
+      - ./data:/app/data
+      - ./models:/app/models
+      - ./logs:/app/logs
+      - ./exports:/app/exports
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8000/api/v1/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 15s
+    command: ["uvicorn", "observox.api.app:app", "--host", "0.0.0.0", "--port", "8000"]
+
+volumes:
+  data:
+  models:
+  logs:
+  exports:
+

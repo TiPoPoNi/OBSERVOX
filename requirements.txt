@@ -1,15 +1,33 @@
-# Multimodal Attendance & Engagement Agent
-# Python 3.11 Dependencies
+# Multimodal Attendance & Engagement Agent (OBSERVOX)
+# Target Environment: Python 3.11
 
+# Presentation & User Interface
 streamlit>=1.35.0
+plotly>=5.22.0
+
+# Vision Engine & Computer Vision
 opencv-python-headless>=4.9.0
 mediapipe>=0.10.14
-librosa>=0.10.2
+
+# Audio Signal Processing & Hardware I/O
 soundfile>=0.12.1
 sounddevice>=0.4.6
+librosa>=0.10.2
+scipy>=1.12.0
+
+# Core Machine Learning & Data Processing
 numpy>=1.26.0
 pandas>=2.2.0
-plotly>=5.22.0
-pytest>=8.2.0
+scikit-learn>=1.4.0
+
+# Backend REST API & Persistence Tier
+fastapi>=0.110.0
+uvicorn>=0.28.0
+pydantic>=2.7.0
+httpx>=0.27.0
+
+# Configuration, Security & Environment
 python-dotenv>=1.0.1
 
+# Quality Assurance & Security Testing
+pytest>=8.2.0

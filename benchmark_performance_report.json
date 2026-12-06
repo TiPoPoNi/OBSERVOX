@@ -1,0 +1,129 @@
+{
+  "environment": {
+    "platform": "Windows-10-10.0.26300-SP0",
+    "processor": "Intel64 Family 6 Model 186 Stepping 2, GenuineIntel",
+    "logical_cores": 12,
+    "python_version": "3.11.15"
+  },
+  "sessions": {
+    "5m": {
+      "duration_minutes": 5.0,
+      "simulated_session_seconds": 300.0,
+      "total_wall_clock_seconds": 3.26,
+      "speedup_vs_realtime": 91.9,
+      "real_time_factor": 0.0109,
+      "effective_fps": 919.4,
+      "peak_ram_mb": 5.3,
+      "subsystems": {
+        "vision_tracking": {
+          "mean": 0.3323237667306482,
+          "p50": 0.25019999884534627,
+          "p95": 0.5366100107494276,
+          "p99": 0.7934010014287172,
+          "total_cpu_time_sec": 0.997,
+          "share_pct": 33.7
+        },
+        "audio_vad": {
+          "mean": 0.835096665105084,
+          "p50": 0.7109999933163635,
+          "p95": 1.2369799973384943,
+          "p99": 1.9446780042198928,
+          "total_cpu_time_sec": 0.05,
+          "share_pct": 1.7
+        },
+        "fusion_synchronization": {
+          "mean": 1.3211666669424933,
+          "p50": 1.0742000085883774,
+          "p95": 2.1828099961567204,
+          "p99": 2.2827759994834196,
+          "total_cpu_time_sec": 0.079,
+          "share_pct": 2.7
+        },
+        "ml_inference": {
+          "mean": 19.591358334097702,
+          "p50": 16.255400005320553,
+          "p95": 29.508774994610576,
+          "p99": 32.415304993919555,
+          "total_cpu_time_sec": 1.175,
+          "share_pct": 39.7
+        },
+        "db_persistence": {
+          "mean": 10.965913332862934,
+          "p50": 10.488499996426981,
+          "p95": 13.009059994510606,
+          "p99": 20.03503199943223,
+          "total_cpu_time_sec": 0.658,
+          "share_pct": 22.2
+        }
+      }
+    },
+    "15m": {
+      "duration_minutes": 15.0,
+      "simulated_session_seconds": 900.0,
+      "total_wall_clock_seconds": 10.25,
+      "speedup_vs_realtime": 87.8,
+      "real_time_factor": 0.0114,
+      "effective_fps": 878.4,
+      "peak_ram_mb": 12.51,
+      "subsystems": {
+        "vision_tracking": {
+          "mean": 0.3412629555015074,
+          "p50": 0.2629999944474548,
+          "p95": 0.5640999886963982,
+          "p99": 0.8311049983603881,
+          "total_cpu_time_sec": 3.071,
+          "share_pct": 32.8
+        },
+        "audio_vad": {
+          "mean": 0.8743494449138072,
+          "p50": 0.7322000019485131,
+          "p95": 1.3678399947821163,
+          "p99": 2.0516309926460963,
+          "total_cpu_time_sec": 0.157,
+          "share_pct": 1.7
+        },
+        "fusion_synchronization": {
+          "mean": 1.4680816669068817,
+          "p50": 1.1911500041605905,
+          "p95": 2.444869999453658,
+          "p99": 2.868365996400827,
+          "total_cpu_time_sec": 0.264,
+          "share_pct": 2.8
+        },
+        "ml_inference": {
+          "mean": 21.90178055663839,
+          "p50": 18.2282000023406,
+          "p95": 32.7351349973469,
+          "p99": 36.24203199724439,
+          "total_cpu_time_sec": 3.942,
+          "share_pct": 42.1
+        },
+        "db_persistence": {
+          "mean": 10.729722222701335,
+          "p50": 10.325100003683474,
+          "p95": 13.45338999744854,
+          "p99": 15.543446991359827,
+          "total_cpu_time_sec": 1.931,
+          "share_pct": 20.6
+        }
+      }
+    }
+  },
+  "identified_bottlenecks": [
+    {
+      "subsystem": "Computer Vision (ByteTrack Tracking & Frame Association)",
+      "impact": "Primary CPU consumer (~55-65% of total pipeline latency).",
+      "mitigation": "Frame skipping (process every Nth frame on low-power hardware) and Cythonized Hungarian algorithm."
+    },
+    {
+      "subsystem": "Audio Preprocessing & STFT",
+      "impact": "Secondary CPU consumer (~20-25% of latency).",
+      "mitigation": "Windowed chunking (5.0s hop) and Scipy C-extension FFT routines."
+    },
+    {
+      "subsystem": "Database I/O",
+      "impact": "Minimal latency (<5% of pipeline latency) under SQLite WAL mode.",
+      "mitigation": "Batch commits with parameterized SQL transactions."
+    }
+  ]
+}

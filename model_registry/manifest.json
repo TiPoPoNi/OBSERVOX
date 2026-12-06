@@ -1,0 +1,22 @@
+{
+  "activity_classifier": {
+    "1.0.0": {
+      "model_name": "activity_classifier",
+      "version": "1.0.0",
+      "stage": "Production",
+      "sha256": "527adc4b6ca0cd4ff0633a0ce63c08a80e90fd904d16ef7938785d5f3e036d21",
+      "registered_at": "2026-11-02T15:53:15.043987+00:00",
+      "artifact_filename": "activity_classifier.joblib",
+      "metrics": {
+        "test_accuracy": 1.0,
+        "test_macro_f1": 0.6
+      },
+      "params": {
+        "model_type": "random_forest",
+        "seed": 42
+      },
+      "feature_schema_version": "1.0.0",
+      "description": "Multimodal classroom activity classifier (random_forest)"
+    }
+  }
+}

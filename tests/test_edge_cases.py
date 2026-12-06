@@ -130,8 +130,8 @@ def test_corrupt_audio_file(tmp_path: Path) -> None:
     corrupt_file = tmp_path / "corrupt.wav"
     corrupt_file.write_bytes(b"INVALID_WAV_BYTES_DATA_STREAM")
 
-    with pytest.raises((ValueError, RuntimeError, Exception)):
-        AudioSourceLoader.load_audio(corrupt_file, target_sample_rate=16000)
+    with pytest.raises((ValueError, RuntimeError)):
+        AudioSourceLoader.load_audio(corrupt_file, target_sr=16000)
 
 
 def test_silent_audio_signal() -> None:
