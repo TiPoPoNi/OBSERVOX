@@ -2,7 +2,10 @@
 
 ## 1. Executive Summary & Epistemic Philosophy
 
-OBSERVOX adheres strictly to **Privacy-by-Design** and **Data Minimization** principles under FERPA (Family Educational Rights and Privacy Act) and GDPR (General Data Protection Regulation). The platform functions as an observational decision-support tool for educators while preventing surveillance overreach.
+OBSERVOX is architected around **Privacy-by-Design**, **Data Minimization**, and **Local-First Processing** principles commonly referenced in educational privacy frameworks (such as FERPA and GDPR). The platform functions strictly as an observational decision-support aid for educators while imposing technical controls against covert or biometric surveillance.
+
+> [!WARNING]
+> **Institutional & Legal Compliance Disclaimer:** Software architecture alone does not confer legal compliance. OBSERVOX is provided as an open-source engineering platform; educational institutions remain responsible for completing their own Data Protection Impact Assessments (DPIA), institutional review board approvals, FERPA/GDPR/COPPA legal determinations, and classroom notice/consent procedures prior to deployment.
 
 ```mermaid
 flowchart TD
@@ -105,13 +108,19 @@ Under GDPR Article 17 and institutional privacy rules, educational institutions 
 
 ---
 
-## 4. Privacy Impact Assessment & Compliance Mapping
+## 4. Safeguard Alignment & Consent Limitations
 
-| Legal / Ethical Framework | Requirement | OBSERVOX Technical Implementation |
+| Privacy Principle | Scope & Intent | OBSERVOX Technical Safeguards |
 |---|---|---|
-| **FERPA** (34 CFR § 99.30) | Student education records must not be disclosed without consent | Attendance is computed anonymously via track IDs. Manual roster mapping (`map_roster_participant`) is stored in a locally controlled SQLite database behind instructor credentials. |
-| **GDPR** (Art. 5(1)(c)) | Data Minimization: Adequate, relevant, and limited to what is necessary | Raw video and audio are not retained. Only temporal bounding boxes and acoustic energy windows persist. |
-| **GDPR** (Art. 5(1)(e)) | Storage Limitation: Kept no longer than necessary | Configurable `DATA_RETENTION_DAYS` with automated cascade deletion. |
-| **GDPR** (Art. 17) | Right to Erasure (Right to be Forgotten) | Cascading `DELETE /api/v1/sessions/{session_id}` endpoint removes all session database records and disk exports. |
-| **Ethical AI** | Avoid ungrounded cognitive/emotional surveillance | Explicit non-judgmental stance: OBSERVOX measures observable physical activity, never "internal engagement", "attention", or "comprehension". |
+| **Notice & Consent Gate** | Prevent accidental or silent recording without instructor sign-off | Capture workflows require explicit affirmative consent confirmation and persist local consent metadata (`consent_confirmed`, `consent_timestamp`). Manual attendance overrides record instructor corrections in `attendance_corrections`. |
+| **Data Minimization** | Avoid retaining raw video/audio where numerical aggregates suffice | With `DELETE_RAW_MEDIA_AFTER_PROCESSING=true`, temporary media files are unlinked after feature extraction, retaining only bounded anonymous track intervals, acoustic energy windows, and aggregated scores. |
+| **Storage Limitation** | Bound local retention period | Configurable `DATA_RETENTION_DAYS` (1–365 days) drives `purge_expired_sessions` cascade removal of aged records and disk exports. |
+| **Session Deletion Control** | Support selective removal of local sessions | `DELETE /api/v1/sessions/{session_id}` and the Privacy Center UI execute cascading deletion (`db.delete_session`), unlink associated exports, and log deletion in `audit_events`. |
+| **Epistemic & Ethical Guardrail** | Avoid ungrounded biometric or cognitive claims | Zero facial embeddings or cross-session re-identification; outputs report observable acoustic/visual presence and physical activity patterns, never internal attention, comprehension, or emotion. |
+
+### Minor-Safety & Classroom Deployment Limitations
+
+1. **Minors / K-12 Settings:** OBSERVOX does **not** verify participant age or legal guardian consent in software. Deploying any classroom camera or microphone tool with minors requires explicit school-district governance, guardian notification/opt-out workflows, and adherence to applicable national/local child-privacy laws before running live capture.
+2. **Physical Environment Controls:** Technical banners inside Streamlit do not automatically notify students seated away from the instructor display; institutions must deploy physical classroom signage and follow institutionally approved microphone/camera placement.
+3. **Demo vs. Private Separation:** Synthetic fixtures generated for evaluation (`is_demo=1`) are tagged distinctly from local sessions (`is_demo=0`) so evaluation runs are not mistaken for classroom evidence.
 

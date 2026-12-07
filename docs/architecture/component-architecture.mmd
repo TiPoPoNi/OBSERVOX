@@ -1,0 +1,48 @@
+flowchart LR
+    subgraph UI["src/observox/ui"]
+        APP["app.py"]
+        SB["components/sidebar.py (11 Slugs)"]
+        HDR["components/header.py"]
+        CH["components/charts.py (Plotly)"]
+        DS["styles/design_system.py (Light & Dark Themes)"]
+        VIEWS["views/ (overview, session, attendance, analytics, assistant, history, reports, research, settings, privacy, diagnostics)"]
+    end
+
+    subgraph Core["src/observox/core"]
+        CFG["config/settings.py (AppConfig & Validation)"]
+        SCH["core/schemas/ (Pydantic Models)"]
+        EXC["core/exceptions/"]
+    end
+
+    subgraph Perception["Perceptual Modules"]
+        V_CAP["vision/capture.py"]
+        V_DET["vision/detector.py (Offline-Default MediaPipe)"]
+        V_TRK["vision/tracker.py (Anonymous ByteTrack)"]
+        V_PRE["vision/presence.py"]
+        A_CAP["audio/capture.py"]
+        A_VAD["audio/vad.py"]
+        A_ANL["audio/analyzer.py"]
+        A_FEA["audio/features.py"]
+    end
+
+    subgraph Intelligence["Fusion, Rules & Optional ML"]
+        SYNC["fusion/synchronizer.py"]
+        FUSE["fusion/feature_fusion.py"]
+        RULE["agent/recommendation_engine.py"]
+        DS_ML["intelligence/dataset.py & classifiers.py"]
+    end
+
+    subgraph Data["Services, API & Persistence"]
+        API["api/routes/ (health, sessions, attendance, analytics, reports, recommendations, audit)"]
+        SVC["services/ (session, processing, export)"]
+        REPO["database/repositories/ (session, attendance, observation, audit)"]
+    end
+
+    APP --> SB --> VIEWS --> DS
+    VIEWS --> CH
+    VIEWS --> SVC
+    API --> SVC --> REPO
+    SVC --> V_DET --> V_TRK --> V_PRE
+    SVC --> A_ANL --> A_VAD
+    V_PRE --> SYNC --> FUSE --> RULE
+    DS_ML --> CFG

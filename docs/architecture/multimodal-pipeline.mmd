@@ -1,0 +1,30 @@
+flowchart TB
+    subgraph VideoBranch["Visual Processing Branch"]
+        V1["Frame Read (BGR 640x480)"] --> V2["Quality Check (Blur Variance & Luminance)"]
+        V2 -->|Dark Frame| V3["Adaptive CLAHE Lighting Enhancement"]
+        V2 -->|Normal Frame| V4["RGB Conversion"]
+        V3 --> V4
+        V4 --> V5["MediaPipe BlazeFace Detection (allow_network_download=False)"]
+        V5 --> V6["Two-Stage ByteTrack IoU Association"]
+        V6 --> V7["Per-Window Visual Aggregations (face_count, visual_presence_ratio, movement_level, quality_score)"]
+    end
+
+    subgraph AudioBranch["Acoustic Processing Branch"]
+        A1["16 kHz Mono Float32 Audio"] --> A2["5-Second Window Segmentation"]
+        A2 --> A3["Quality Diagnostics (SNR dB, Clipping Ratio)"]
+        A2 --> A4["Multi-Feature Spectral VAD (RMS, ZCR, Spectral Centroid)"]
+        A4 --> A5["Per-Window Acoustic Aggregations (audio_activity_ratio, silence_ratio, noise_level, vad_confidence)"]
+    end
+
+    V7 --> SYNC["MultimodalSynchronizer (Temporal Alignment [t_start, t_end])"]
+    A3 --> SYNC
+    A5 --> SYNC
+
+    SYNC --> STRAT{"Fusion Strategy Selection"}
+    STRAT -->|Confidence-Aware Default| CA["Adaptive Reweighting by Visual & Audio Quality Confidence"]
+    STRAT -->|Early| EF["Joint Multimodal Interaction Weights"]
+    STRAT -->|Late| LF["Independent Modality Score Averaging"]
+
+    CA --> OUT["WindowActivityScore (activity_score 0-100, activity_pattern, confidence, anomaly_flags)"]
+    EF --> OUT
+    LF --> OUT

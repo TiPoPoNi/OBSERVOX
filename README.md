@@ -1,335 +1,269 @@
-# OBSERVOX — Local-First Multimodal Classroom Intelligence & Attendance Agent
+# Multimodal Attendance & Engagement Agent (`OBSERVOX v2.0.0`)
 
-[![Python 3.11](https://img.shields.io/badge/python-3.11-blue.svg)](https://www.python.org/downloads/release/python-3110/)
-[![Tests Passing](https://img.shields.io/badge/pytest-186%20passed-success.svg)](tests)
-[![Privacy First](https://img.shields.io/badge/privacy-100%25%20local%20offline-green.svg)](#privacy-and-ethical-safeguards)
-[![Docker Ready](https://img.shields.io/badge/docker-multi--stage%20hardened-2496ED.svg)](Dockerfile)
-[![WCAG AA Compliant](https://img.shields.io/badge/accessibility-WCAG%20AA-purple.svg)](docs/DESIGN_SYSTEM.md)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+<p align="center">
+  <strong>An explainable, local-first multimodal classroom intelligence and teacher-assisted attendance platform.</strong>
+</p>
 
-A high-performance, privacy-first multimodal edge platform combining computer vision, acoustic signal processing, presence-based attendance verification, and empirical machine learning. Operates **100% offline** on edge hardware with zero external cloud dependencies, no biometric enrollment, and complete epistemic integrity.
-
----
-
-## GitHub Repository Metadata
-
-- **Repository Description:** Local-first, privacy-preserving multimodal classroom observation agent synchronizing computer vision, acoustic VAD, and empirical ML to deliver sustained attendance verification and explainable pedagogical intelligence.
-- **Topics & Tags:** `multimodal-ai`, `computer-vision`, `audio-processing`, `edge-ai`, `classroom-analytics`, `mediapipe`, `fastapi`, `streamlit`, `mlops`, `privacy-preserving`, `scikit-learn`, `edtech`
+<p align="center">
+  <a href="https://github.com/TiPoPoNi/multimodal-attendance-agent/actions/workflows/ci.yml"><img src="https://github.com/TiPoPoNi/multimodal-attendance-agent/actions/workflows/ci.yml/badge.svg" alt="CI Quality Gate"></a>
+  <a href="https://github.com/TiPoPoNi/multimodal-attendance-agent/actions/workflows/security.yml"><img src="https://github.com/TiPoPoNi/multimodal-attendance-agent/actions/workflows/security.yml/badge.svg" alt="Security Audit"></a>
+  <img src="https://img.shields.io/badge/python-3.11%2B-blue.svg" alt="Python 3.11+">
+  <img src="https://img.shields.io/badge/license-MIT-green.svg" alt="MIT License">
+  <img src="https://img.shields.io/badge/privacy-Zero%20Biometrics-059669.svg" alt="Zero Biometrics">
+</p>
 
 ---
 
-## Table of Contents
+## Executive Overview
 
-- [Problem Statement & Epistemic Integrity](#problem-statement--epistemic-integrity)
-- [Key Engineering Capabilities](#key-engineering-capabilities)
-- [System Architecture & Processing Pipeline](#system-architecture--processing-pipeline)
-- [Workspaces Walkthrough](#workspaces-walkthrough)
-- [Empirical Benchmarks & Hardware Performance](#empirical-benchmarks--hardware-performance)
-- [Installation & Quickstart Guide](#installation--quickstart-guide)
-- [Docker & Docker Compose Deployment](#docker--docker-compose-deployment)
-- [Configuration Guide (.env)](#configuration-guide-env)
-- [Automated Testing Hierarchy](#automated-testing-hierarchy)
-- [Troubleshooting & FAQ](#troubleshooting--faq)
-- [Privacy, Ethics & Security Hardening](#privacy-ethics--security-hardening)
-- [Contributing & Code of Conduct](#contributing--code-of-conduct)
-- [License](#license)
+**OBSERVOX (`Multimodal Attendance & Engagement Agent`)** assists instructors and educational researchers by combining anonymous visual presence tracking, acoustic voice-activity analysis, confidence-aware multimodal fusion, and deterministic pedagogical pacing rules into a local-first analytics workspace.
+
+> **Epistemic & Ethical Scope Notice:** OBSERVOX measures **observable physical classroom signals only** (anonymous face presence intervals, spatial motion levels, acoustic RMS energy, and turn-taking dynamics). It never generates facial embeddings or voiceprints, never identifies individuals across sessions, never grades or disciplines students, and never claims to measure internal psychological engagement, emotion, or comprehension. Instructors retain full authority over final attendance confirmations.
 
 ---
 
-## Problem Statement & Epistemic Integrity
+## Core Architectural Principles
 
-Traditional attendance mechanisms (manual roll calls, paper sign-in sheets, RFID card taps) are slow, disrupt lectures, and permit proxy attendance. Conversely, commercial biometric facial-recognition systems introduce severe legal and privacy liabilities by uploading student biometrics to remote cloud servers. Furthermore, commercial "affective computing" tools frequently make pseudo-scientific claims about measuring student "attentiveness" or "emotions" from facial expressions.
-
-**OBSERVOX resolves this tension through four foundational commitments:**
-
-1. **Sustained Presence Attendance:** Evaluates temporal presence intervals across an entire lecture rather than a single-frame snapshot, eliminating momentary false positives.
-2. **Anonymous Spatial Tracking:** Tracks participants using localized bounding boxes and temporary IDs (`#P_1`, `#P_2`); never extracts, computes, or persists facial embeddings.
-3. **Epistemic Integrity:** Rejects unfounded emotion/attention claims. All metrics are explicitly framed as *Observable Physical Classroom Activity Proxies (0–100)* derived from spatial movement, speech activity, and presence coverage.
-4. **100% Local Edge Execution:** Ingests and processes video frames and audio buffers strictly in volatile RAM. Frames are discarded immediately after feature extraction.
+1. **Zero Biometric Vectors:** Computer vision (`MediaPipe BlazeFace`) extracts relative bounding boxes `[x, y, w, h]` and detection confidences only. Transient track IDs (`#P_1`, `#P_2`) reset every session (`0` facial embeddings, `0` voiceprints).
+2. **Human-in-the-Loop Attendance Verification:** Automated computer vision observations are recorded strictly as **Observed Presence Estimates**, separate from **Teacher-Confirmed Attendance**. Manual instructor overrides are logged immutably in `attendance_corrections`.
+3. **Resilient Confidence-Aware Multimodal Fusion:** Synchronized 5-second windows dynamically reweight visual and audio evidence by per-channel signal quality (blur, low-light luminance, audio SNR dB, digital clipping), avoiding failure when one sensor drops out.
+4. **Explainable Deterministic Recommendations:** Pedagogical pacing suggestions come from transparent rule evaluators grounded in measurable window evidence (`sustained_low_activity`, `increasing_noise`, `reduced_visual_presence`, `missing_modality`, turn-taking bursts).
+5. **Strict Local vs. Demo Isolation (`is_demo`):** Synthetic demo fixtures (`is_demo=1`) used for onboarding or public sandboxes stay cleanly isolated from private classroom sessions (`is_demo=0`).
 
 ---
 
-## Key Engineering Capabilities
+## Visual Tour (Captured Live `1440x900` UI)
 
-- **Local Vision Engine:** OpenCV + MediaPipe Face Detector (BlazeFace Short-Range) paired with Intersection-over-Union (IoU) spatial matching, timeout pruning, and temporary disappearance recovery.
-- **Passive Acoustic Analysis:** Windowed RMS energy, Zero-Crossing Rate (ZCR), ambient noise floor estimation, and Voice Activity Detection (VAD) via Librosa and SoundFile. No speech-to-text transcription or voiceprint storage.
-- **Multimodal Temporal Synchronization:** Continuous asynchronous streams are discretized into synchronized analysis windows (default: 5.0 seconds) with mathematical component attribution (`visual_presence`, `audio_activity`, `movement_level`).
-- **Empirical Machine Learning:** Random Forest (Champion: 0.9442 Macro F1) and Gradient Boosting classifiers for classroom pattern recognition, evaluated via 5-Fold GroupKFold cross-validation, alongside an unsupervised Isolation Forest for acoustic anomaly detection.
-- **Air-Gapped MLOps:** File-backed experiment tracker, SHA-256 cryptographic artifact checksums, and a model registry governing stage transitions (`Development` $\to$ `Staging` $\to$ `Production` $\to$ `Archived`).
-- **Enterprise Persistence Tier:** Pluggable database abstraction with SQLite WAL mode, parameterized prepared statements, atomic transactions, and reversible zero-dependency schema migration runners.
-- **Decoupled REST API:** FastAPI backend service with typed Pydantic v2 schemas, correlation ID middleware, process-time tracking, and automated OpenAPI `/docs`.
-- **Clinical UI/UX Design System:** 7-workspace Streamlit dashboard with WCAG AA compliant Slate palette, tabular numerals, interactive Plotly visualizations, and popover confirmation safeguards for destructive actions.
+> All screenshots below were captured directly from the running OBSERVOX v2.0.0 Streamlit application populated with synthetic classroom fixtures (`scripts/generate_demo.py`).
+
+### Primary Workspaces
+
+| Overview Dashboard | Session Studio | Attendance Manager |
+|---|---|---|
+| [![Overview Dashboard](assets/screenshots/01-dashboard-overview.png)](assets/screenshots/01-dashboard-overview.png) | [![Session Studio](assets/screenshots/02-live-session-studio.png)](assets/screenshots/02-live-session-studio.png) | [![Attendance Manager](assets/screenshots/03-attendance-manager.png)](assets/screenshots/03-attendance-manager.png) |
+
+| Multimodal Analytics (Light) | Multimodal Analytics (Dark Theme) | AI Teaching Assistant |
+|---|---|---|
+| [![Multimodal Analytics](assets/screenshots/04-multimodal-analytics.png)](assets/screenshots/04-multimodal-analytics.png) | [![Dark Theme](assets/demo/analytics-dark-theme.png)](assets/demo/analytics-dark-theme.png) | [![AI Teaching Assistant](assets/screenshots/05-ai-teaching-assistant.png)](assets/screenshots/05-ai-teaching-assistant.png) |
+
+| Session History | Reports & Exports | Research & MLOps |
+|---|---|---|
+| [![Session History](assets/screenshots/06-session-history.png)](assets/screenshots/06-session-history.png) | [![Reports and Exports](assets/screenshots/07-session-reports.png)](assets/screenshots/07-session-reports.png) | [![Research and MLOps](assets/screenshots/08-research-mlops.png)](assets/screenshots/08-research-mlops.png) |
+
+| Settings | Privacy Center | System Diagnostics |
+|---|---|---|
+| [![Settings](assets/screenshots/09-settings-configuration.png)](assets/screenshots/09-settings-configuration.png) | [![Privacy Center](assets/screenshots/10-privacy-center.png)](assets/screenshots/10-privacy-center.png) | [![System Diagnostics](assets/screenshots/11-system-diagnostics.png)](assets/screenshots/11-system-diagnostics.png) |
 
 ---
 
-## System Architecture & Processing Pipeline
+## System Architecture
 
 ```mermaid
-flowchart TD
-    subgraph Presentation & Client Layer
-        UI["Streamlit Dashboard<br/>(Port 8501)"]
-        API["FastAPI REST Tier<br/>(Port 8000)"]
+flowchart TB
+    subgraph Presentation["Presentation & HTTP API"]
+        UI["Streamlit Dashboard (app.py - 11 Workspaces)"]
+        API["FastAPI Service (src/observox/api)"]
     end
 
-    subgraph Perception Engines (Local In-Memory)
-        CAM["Camera / MP4 Stream"] --> DET["MediaPipe BlazeFace"]
-        DET --> TRK["Anonymous Face Tracker<br/>(IoU Spatial Re-association)"]
-        
-        MIC["Microphone / WAV Stream"] --> PRE["Audio Preprocessor"]
-        PRE --> VAD["Voice Activity Detector (VAD)"]
-        VAD --> AUD["Acoustic Feature Extractor"]
+    subgraph Edge["Privacy & Input Validation"]
+        PRIV["Consent & Biometric Isolation (observox.privacy)"]
+        SEC["Magic Bytes, Byte Quotas, Path Guard (observox.utils.security)"]
+        AUTH["PBKDF2-HMAC-SHA256 + Signed Bearer + RBAC"]
     end
 
-    subgraph Multimodal Synchronization & ML
-        TRK & AUD --> SYNC["Multimodal Synchronizer<br/>(5.0s Window Binning)"]
-        SYNC --> FUS["Multimodal Fusion Engine<br/>(0–100 Physical Proxy)"]
-        FUS --> ML["ML Pattern Classifier<br/>(Random Forest / Isolation Forest)"]
-        FUS --> REC["Pedagogical Recommendation Engine<br/>(Deterministic Context Heuristics)"]
+    subgraph Core["Local-First Multimodal Engine"]
+        VIS["Vision: MediaPipe BlazeFace + Anonymous ByteTrack"]
+        AUD["Audio: RMS, ZCR, Spectral VAD + SNR/Clipping Diagnostics"]
+        FUS["Synchronizer & Confidence-Aware Fusion (5s Windows)"]
+        REC["Deterministic Pedagogical Rule Engine + Evidence Trace"]
     end
 
-    subgraph Persistence & Governance
-        DB[("SQLite WAL Database<br/>observox.db")]
-        MIGR["Migration Runner"]
-        REG[("Model Registry<br/>models/mlops")]
+    subgraph Data["Services & Storage"]
+        SVC["SessionService / ProcessingService / ExportService"]
+        DB[("SQLite WAL / PostgreSQL Engine (v001-v003 Migrations)")]
     end
 
-    UI & API --> SYNC
-    ML --> REG
-    SYNC & FUS & REC & UI --> DB
-    MIGR --> DB
+    UI --> SEC --> SVC
+    API --> AUTH --> SVC
+    SVC --> PRIV
+    SVC --> VIS --> FUS --> REC --> DB
+    SVC --> AUD --> FUS
+    SVC --> DB
 ```
 
-For comprehensive architectural specifications, review:
-- [System Architecture & Pipeline](docs/SYSTEM_ARCHITECTURE.md)
-- [Backend & Database Architecture](docs/BACKEND_ARCHITECTURE.md)
-- [Design System & UI Tokens](docs/DESIGN_SYSTEM.md)
-- [MLOps Architecture](docs/MLOPS.md)
+See all 10 architecture, component, data-flow, ER, sequence, deployment, and CI/CD Mermaid specs in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) and [`docs/architecture/`](docs/architecture/).
 
 ---
 
-## Workspaces Walkthrough
+## Key Capabilities
 
-The platform organizes classroom observation into 7 high-density workspaces:
-
-1. **📊 Overview Workspace:** Real-time KPI cards (Total Sessions, Attendees, Presence %, Latest Activity Proxy, Signal Quality Index), active recording alerts, and recent sessions ledger.
-2. **📹 Live Session Workspace:** Live camera preview, tabular numeral session timer (`HH:MM:SS`), Start / Pause / Resume / Stop controls, popover finalization confirmation, and mandatory participant privacy consent gate.
-3. **📋 Attendance Workspace:** Presence ledger tracking ephemeral IDs (`#P_1`), presence duration progress, and teacher-operated manual roster mapping (no biometric identification).
-4. **🧠 Intelligence & Multimodal Analytics:** Synchronized 0–100 activity timeline with shaded activity zones, modality point attribution stacked bar charts, historical baseline comparisons, and evidence-grounded recommendations with teacher feedback buttons (`👍 Helpful` / `👎 Not Relevant`).
-5. **🔬 Research & MLOps Platform:** Model benchmark evaluation tables (Random Forest vs. Gradient Boosting vs. Logistic Regression), feature importance horizontal bar chart, dataset split statistics, and Model Registry stage promoter.
-6. **📑 Reports & Exports:** Printable executive session reports, attendance status donut chart, and multi-format exports (Full Session CSV, Attendance CSV, JSON).
-7. **⚙️ Settings & Privacy Governance:** Camera index, detection confidence thresholds, IoU tracking overlap, audio RMS thresholds, dynamic fusion weights, and destructive data purge safeguards.
+- **11-Workspace Streamlit Platform:** URL-routable navigation (`?page=overview`, `?theme=dark|light`), persistent settings stored in `app_settings`, Light (*Clinical Slate*) & Dark (*Night Studio*) themes, interactive Plotly charts, CSV/JSON/HTML exports.
+- **Vision & Tracking (`src/observox/vision/`):** Offline-default (`allow_network_download=False`) MediaPipe face detector with adaptive CLAHE low-light normalization, blur estimation, two-stage ByteTrack IoU tracker, and disappearance-tolerant presence calculations.
+- **Acoustic Signal Engine (`src/observox/audio/`):** 16 kHz mono windowed RMS energy, zero-crossing rate, spectral centroid voice activity detection, SNR dB & clipping checks, and discussion turn-taking detection.
+- **FastAPI Backend (`src/observox/api/`):** Decoupled REST endpoints for health checks, sessions, attendance, analytics, reports, recommendations, authentication, and audit queries.
+- **Reproducible Database (`src/observox/database/`):** Forward-only schema migrations (`v001`–`v003`) supporting 14 normalized tables, parameterized queries, WAL concurrency, audit logs, and one-click retention/demo purges.
+- **Isolated MLOps Research Module (`src/observox/intelligence/`, `src/observox/mlops/`):** Synthetic dataset generators, session-level `GroupKFold` leakage-free splits, Logistic Regression / Random Forest / Gradient Boosting classifiers, anomaly detectors, file-backed `ExperimentTracker`, and SHA-256 `ModelRegistry`.
 
 ---
 
-## Empirical Benchmarks & Hardware Performance
-
-All performance metrics reflect empirical measurements executed on single-core CPU hardware (stored in `benchmark_ml_results.json` and `benchmark_performance_report.json`):
-
-### Supervised Classification (GroupKFold Cross-Validation, k=5)
-| Model Architecture | Accuracy | Precision (Macro) | Recall (Macro) | F1-Score (Macro) | ROC-AUC (OvR) | Single-Sample Latency |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Random Forest (Champion)** | **95.2%** | **94.8%** | **94.1%** | **0.9442** | **0.9841** | **0.12 ms** |
-| Gradient Boosting | 93.8% | 93.2% | 92.9% | 0.9304 | 0.9712 | 0.38 ms |
-| Logistic Regression (Baseline) | 82.5% | 81.9% | 82.0% | 0.8195 | 0.9120 | 0.04 ms |
-
-### Anomaly Detection Subsystem
-| Model / Heuristic | Precision | Recall | F1-Score | Inference Latency |
-| :--- | :--- | :--- | :--- | :--- |
-| **Isolation Forest (Unsupervised)** | **88.9%** | **84.2%** | **0.8649** | **0.21 ms** |
-| 3-Sigma Heuristic Baseline | 68.4% | 72.2% | 0.7027 | 0.02 ms |
-
-### Throughput & Scaling
-- **Throughput Speedup:** **91.4× real-time** (Processes a 1-hour session in 39.4 seconds).
-- **Effective FPS:** ~900 FPS for feature extraction.
-- **Peak RAM Consumption:** $<15$ MB RAM.
-
----
-
-## Installation & Quickstart Guide
+## Quick Start (Local Installation — Mode A)
 
 ### Prerequisites
-- **Python:** 3.11.x (recommended)
-- **OS:** Windows 10/11, Ubuntu 22.04+, or macOS 13+
-- **System Libraries:**
-  - Ubuntu/Debian: `sudo apt-get install -y ffmpeg portaudio19-dev libgl1 libglib2.0-0`
-  - macOS: `brew install ffmpeg portaudio`
+- **Python:** 3.11+ (`requirements.txt` verified on Python 3.11.15)
+- **Optional System Tools:** `ffmpeg` (only needed to extract audio streams inside uploaded `.mp4`/`.avi`/`.mov` files; synthetic simulations, `.wav` uploads, and frame tracking run without `ffmpeg`).
 
-### 1. Clone & Set Up Virtual Environment
+### Step-by-Step Setup
 
 ```bash
-# Clone repository
-git clone https://github.com/your-org/observox.git
-cd observox
+# 1. Clone the repository
+git clone https://github.com/TiPoPoNi/multimodal-attendance-agent.git
+cd multimodal-attendance-agent
 
-# Linux / macOS
-python3 -m venv .venv
-source .venv/bin/activate
-
-# Windows (PowerShell)
+# 2. Create and activate virtual environment
 python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-```
+# Windows PowerShell: .venv\Scripts\Activate.ps1
+# macOS / Linux:      source .venv/bin/activate
 
-### 2. Install Dependencies
-
-```bash
-pip install --upgrade pip
+# 3. Install dependencies & configure environment
 pip install -r requirements.txt
-```
-
-### 3. Configure Environment
-
-```bash
-# Copy template
 cp .env.example .env
-```
 
-### 4. Download Local MediaPipe Face Model
+# 4. Download & SHA-256 verify local MediaPipe model weights (~230 KB)
+python scripts/setup_models.py
 
-To ensure offline execution, download the lightweight BlazeFace `.task` model:
-```bash
-# PowerShell
-Invoke-WebRequest -Uri "https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/1/blaze_face_short_range.task" -OutFile "models/blaze_face_short_range.task"
+# 5. Verify installation, database migrations, and model integrity
+python scripts/verify_installation.py
 
-# Linux / macOS
-mkdir -p models
-curl -L -o models/blaze_face_short_range.task https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/1/blaze_face_short_range.task
-```
+# 6. Populate 3 synthetic demonstration sessions into local SQLite
+python scripts/generate_demo.py --count 3
 
-### 5. Launch OBSERVOX
-
-```bash
-# Option A: Universal CLI
+# 7. Launch the Streamlit UI
 streamlit run app.py
-
-# Option B: Platform Startup Scripts
-./scripts/start_local.sh    # Linux / macOS
-.\scripts\start_local.ps1   # Windows PowerShell
-.\scripts\start_local.bat   # Windows Command Prompt
 ```
-Open your browser at `http://localhost:8501`.
+
+Open `http://localhost:8501` in your browser.
 
 ---
 
-## Docker & Docker Compose Deployment
+## Optional Services (FastAPI Backend & Docker)
 
-OBSERVOX provides a multi-stage, rootless Docker deployment adhering to the Principle of Least Privilege.
-
-### Deployment Modes:
-- **Local Edge Deployment:** Mounts host device nodes for camera/mic access with zero cloud connectivity.
-- **Cloud Demo Deployment:** Uses Synthetic Classroom Simulation or pre-recorded media uploads without hardware permissions.
+### Run FastAPI REST API
 
 ```bash
-# Build and run both Streamlit UI (8501) and FastAPI Backend (8000)
-docker compose up -d
-
-# Inspect running containers
-docker compose ps
-
-# View service health logs
-docker compose logs -f
-
-# Gracefully terminate containers
-docker compose down
+uvicorn observox.api.app:app --app-dir src --host 127.0.0.1 --port 8000
 ```
 
----
+Interactive OpenAPI docs are served at `http://127.0.0.1:8000/docs`.
 
-## Configuration Guide (.env)
+### Run via Docker Compose
 
-| Variable | Default | Purpose |
-| :--- | :--- | :--- |
-| `OBSERVOX_ENV` | `production` | Environment profile (`development`, `production`, `demo`). |
-| `OBSERVOX_LOG_LEVEL` | `INFO` | Logging verbosity (`DEBUG`, `INFO`, `WARNING`, `ERROR`). |
-| `STREAMLIT_PORT` | `8501` | Port for the Streamlit presentation tier. |
-| `API_PORT` | `8000` | Port for the FastAPI backend REST tier. |
-| `OBSERVOX_DATABASE_PATH` | `data/observox.db` | Local SQLite database location. |
-| `REQUIRE_EXPLICIT_CONSENT` | `true` | Enforces instructor privacy consent confirmation. |
-| `DATA_RETENTION_DAYS` | `30` | Default retention period for historical observations. |
-| `CAMERA_INDEX` | `0` | Default camera device index. |
-| `TARGET_FPS` | `15` | Target vision processing frame rate. |
-| `TRACK_IOU_THRESHOLD` | `0.3` | IoU overlap threshold for spatial track re-association. |
-| `AUDIO_SAMPLE_RATE` | `16000` | Resampling frequency for acoustic processing (Hz). |
-| `AUDIO_RMS_THRESHOLD` | `0.015` | RMS amplitude threshold for speech detection. |
-| `WEIGHT_VISUAL_PRESENCE` | `0.4` | Weight of visual presence in fusion scoring. |
-| `WEIGHT_AUDIO_ACTIVITY` | `0.4` | Weight of acoustic speech energy in fusion scoring. |
-| `WEIGHT_MOVEMENT` | `0.2` | Weight of physical motion displacement in fusion scoring. |
-| `MIN_PRESENCE_PERCENTAGE` | `75.0` | Minimum presence % required for "Present" status. |
-
----
-
-## Automated Testing Hierarchy
-
-OBSERVOX maintains an exhaustive automated test hierarchy verified across **186 tests**:
+> Note: Docker Engine was not executed locally on the Windows host during build generation; container definitions are validated via `.github/workflows/docker.yml`.
 
 ```bash
-# Run entire test suite
-pytest -q
-
-# Run critical scenario and failure-recovery tests (13 tests)
-pytest tests/test_critical_scenarios.py -v
-
-# Run UI and design system tests (8 tests)
-pytest tests/test_ui_components.py -v
-
-# Run MLOps registry and experiment tests
-pytest tests/test_mlops.py -v
-
-# Run End-to-End full pipeline lifecycle test
-pytest tests/test_pipeline_e2e.py -v
+cp .env.example .env
+docker compose up --build
 ```
 
-### Critical Scenarios Verified:
-- Missing camera or microphone hardware (graceful fallback).
-- Corrupted audio/video recordings and malformed files.
-- Process interruption and crash recovery without database corruption.
-- Clock drift and late-arriving modality packets.
-- Empty datasets and single-participant edge cases.
-- Thread concurrency and transaction rollbacks.
+---
+
+## Deployment Modes (Privacy Separation)
+
+| Feature | Mode A: Private Local / Classroom Deployment | Mode B: Public Portfolio / Demo Sandbox |
+|---|---|---|
+| **Environment Flag** | `OBSERVOX_DEMO_MODE=false` | `OBSERVOX_DEMO_MODE=true` |
+| **Live Camera & Microphone** | Enabled (consent-gated locally) | Strictly disabled in software |
+| **Uploaded MP4 / WAV Processing** | Enabled (`DELETE_RAW_MEDIA_AFTER_PROCESSING=true`) | Disabled (`assert_demo_mode_hardware_isolation`) |
+| **Synthetic Classroom Simulation** | Available (tagged `is_demo=1`) | Primary interactive exploration mode |
+| **Database Isolation** | Separates `is_demo=0` private vs `is_demo=1` demo records | Ephemeral sandbox database |
+
+A lightweight static GitHub Pages overview portal is available in [`docs_site/index.html`](docs_site/index.html).
 
 ---
 
-## Troubleshooting & FAQ
+## Configuration (`.env.example`)
 
-### 1. Camera Access Error (`Could not connect to camera index 0`)
-- **Windows:** Check *Settings $\to$ Privacy & Security $\to$ Camera* and ensure desktop applications have access.
-- **macOS:** Grant Terminal or your IDE camera permissions under *System Settings $\to$ Privacy & Security $\to$ Camera*.
-- **Linux:** Ensure your user belongs to the `video` group: `sudo usermod -aG video $USER`.
+All configuration values are injected via environment variables or updated persistently via the **Settings** workspace (SQLite `app_settings`). Key variables:
 
-### 2. Audio Device Error (`PortAudio / libsndfile not found`)
-- On Ubuntu/Debian, ensure PortAudio is installed: `sudo apt-get install portaudio19-dev`.
-- On macOS, ensure Homebrew PortAudio is linked: `brew install portaudio && brew link portaudio`.
-
-### 3. Port Conflict (`Port 8501 is already in use`)
-- Change the port dynamically: `streamlit run app.py --server.port=8502`.
-- Or specify `STREAMLIT_PORT=8502` in your `.env` file.
-
-### 4. Model Weights Missing (`MediaPipe FaceDetector not initialized`)
-- Ensure `models/blaze_face_short_range.task` exists locally. If absent, the application alerts you in the UI with a download command.
+- `APP_ENV` / `OBSERVOX_ENV`: `development` or `production`
+- `OBSERVOX_DEMO_MODE`: `true` disables physical hardware ingestion for hosted demos
+- `DATABASE_PATH` / `OBSERVOX_DATABASE_PATH`: SQLite path (`data/sessions/attendance.db`)
+- `OBSERVOX_ALLOW_MODEL_DOWNLOAD`: `false` enforces strict offline operation
+- `DELETE_RAW_MEDIA_AFTER_PROCESSING`: `true` immediately unlinks uploaded temporary media files
+- `AUTH_SECRET_KEY`: Signing key override for FastAPI bearer tokens (never use default in networked deployments)
 
 ---
 
-## Privacy, Ethics & Security Hardening
+## Verified Test Coverage & Empirical Benchmarks
 
-- **Zero Facial Embeddings:** No vector representations of student faces are computed, persisted, or compared against institutional photo databases.
-- **Volatile Frame Disposal:** Frame arrays are held in RAM for $<66$ ms during inference and garbage-collected immediately.
-- **Epistemic Integrity:** Does not attempt to detect student emotion, attentiveness, or psychological focus.
-- **Teacher Agency:** All recommendations are advisory heuristics with human-in-the-loop override controls.
-- **SQL Injection Prevention:** 100% of database interactions utilize parameterized prepared statements.
-- **File Ingestion Hardening:** Uploaded files undergo MIME type verification, magic-byte header inspection, filename sanitization, and size caps.
+### Automated Verification (`docs/TEST_REPORT.md`)
+
+- **Pytest Suite:** `213 passed`, `0` failed, `0` skipped (`78.26s`, Python 3.11.15) across unit, integration, API, database migration (`v001`–`v003`), privacy control, CLI script smoke, and full 11-workspace Streamlit `AppTest` checks.
+- **Measured Line Coverage:** **`84.52%`** overall (`6,680 / 7,903` statements across `src/observox/` & `src/attendance_agent/`), including `100.0%` on `privacy`, `95.6%` on `core`, `93.3%` on `api`, and `89.8%` on `intelligence`.
+- **Code Quality & Security Audits:** `ruff check src/ tests/ scripts/` passed (`0` errors); `pip-audit -r requirements.txt` reported `No known vulnerabilities found`.
+
+### Reproducible Subsystem Benchmarks (`docs/benchmarks/BENCHMARK_RESULTS.md`)
+
+Measured on Windows 10/11 (`Intel64`, 12 logical cores, Python 3.11.15, synthetic deterministic fixtures):
+
+| Subsystem | Observed Measurement | Source |
+|---|---|---|
+| **MediaPipe BlazeFace Detection** | `11.42 ms` (`87.5 FPS`) standard; `16.45 ms` (`60.8 FPS`) with CLAHE enhancement | `benchmark_master_results.json` |
+| **Spectral VAD (5 Noise Regimes)** | `0.9612` (`Interactive`) to `0.9794` (`5 dB HVAC noise`) F1 at `~25x` real-time speed | `benchmark_master_results.json` |
+| **Confidence-Aware Fusion** | `4,758 - 6,627` 5s windows/sec; gracefully degrades confidence under blur/clipping | `benchmark_master_results.json` |
+| **ML Activity Classification (200 Test Win)** | `LogisticRegression`: `96.5%` Acc (`0.87 ms/win`); `RandomForest`: `96.5%` Acc (`39.21 ms/win`) | `benchmark_master_results.json` |
+| **ML Anomaly Detection Tradeoff** | Univariate `3-Sigma` (`F1 0.8219`, `0.60 us`) outperformed `IsolationForest` (`F1 0.7595`, `222.57 us`) on threshold fixtures | `benchmark_master_results.json` |
+| **60-Minute End-to-End Scaling** | `720` windows (`36,000` frames) processed in `92.17s` (`39.1x` real-time), `45.28 MB` Peak RAM | `benchmark_performance_report.json` |
+
+Run locally:
+
+```bash
+python scripts/train.py --model-type random_forest --num-sessions 25 --windows-per-session 40
+python scripts/run_all_benchmarks.py --output-json benchmark_master_results.json
+python scripts/benchmark_performance.py --output benchmark_performance_report.json
+```
 
 ---
 
-## Contributing & Code of Conduct
+## Security & Privacy Documentation
 
-We welcome academic collaborators and software engineers! Please review:
-- [Contribution Guidelines](CONTRIBUTING.md)
-- [Contributor Covenant Code of Conduct](CODE_OF_CONDUCT.md)
-- [Demonstration & Video Presentation](docs/DEMONSTRATION.md)
-- [Engineering Resume Presentation](docs/RESUME_ENTRY.md)
+- **Security Policy:** [`SECURITY.md`](SECURITY.md) & [`docs/SECURITY.md`](docs/SECURITY.md)
+- **Threat Model (STRIDE / OWASP):** [`docs/THREAT_MODEL.md`](docs/THREAT_MODEL.md)
+- **Privacy Architecture & Minor-Safety Safeguards:** [`docs/PRIVACY.md`](docs/PRIVACY.md)
+
+> **Compliance Disclaimer:** Software controls do not substitute for institutional legal review. Deployers operating with minor/K-12 learners or regulated educational records must complete their own institutional consent, signage, DPIA, and local privacy reviews before enabling live capture.
 
 ---
 
-## License
+## Project Structure
 
-This project is licensed under the terms of the [MIT License](LICENSE).
+```text
+multimodal-attendance-agent/
+├── app.py                          # Streamlit 11-workspace presentation router
+├── pyproject.toml                  # Package metadata, pytest, ruff & coverage config
+├── requirements.txt                # Pinned runtime dependencies
+├── Dockerfile / docker-compose.yml # Hardened non-root container deployment
+├── .streamlit/config.toml          # Explicit Clinical Slate Light theme & XSRF protection
+├── assets/
+│   ├── screenshots/                # 11 verified 1440x900 live UI captures
+│   └── demo/                       # Dark theme & mobile responsive captures
+├── docs/
+│   ├── architecture/               # 10 Mermaid architecture, ER, sequence & CI/CD .mmd specs
+│   ├── benchmarks/                 # Reproducible hardware/benchmark logs (BENCHMARK_RESULTS.md)
+│   ├── PRIVACY.md                  # Privacy safeguards & minor-safety limitations
+│   ├── THREAT_MODEL.md             # STRIDE & ML artifact threat model
+│   └── TEST_REPORT.md              # Automated verification & coverage summary
+├── docs_site/index.html            # Static GitHub Pages Mode B portfolio showcase
+├── scripts/                        # setup_models.py, generate_demo.py, verify_installation.py, benchmarks
+├── src/
+│   ├── observox/                   # Core modules: api, vision, audio, fusion, agent, analytics, database, privacy, ui
+│   └── attendance_agent/           # Backward-compatible v1.0.0 shims
+└── tests/                          # Unit, API, DB migration, security, UI AppTest & smoke suites
+```
+
+---
+
+## Contributing & License
+
+- **License:** Distributed under the [MIT License](LICENSE).
+- **Bug Reports & Feature Requests:** Please open an issue using [`.github/ISSUE_TEMPLATE/`](.github/ISSUE_TEMPLATE/) and follow [`.github/pull_request_template.md`](.github/pull_request_template.md) for pull requests.
+- **Release History:** See [`CHANGELOG.md`](CHANGELOG.md).
