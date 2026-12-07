@@ -1,14 +1,11 @@
-"""Plotly visualization charts for multimodal engagement and signal comparison."""
+"""Plotly visualization charts for multimodal analytics, trends, and model diagnostics."""
 
 from __future__ import annotations
 
-from typing import Any, Dict, List, Optional
+from typing import List
 import plotly.graph_objects as go
 from observox.ui.styles.design_system import (
-    COLOR_BORDER_SUBTLE,
     COLOR_PRIMARY,
-    COLOR_TEXT_MUTED,
-    COLOR_TEXT_PRIMARY,
     STATUS_COLORS,
     get_themed_plotly_layout,
 )
@@ -21,7 +18,6 @@ def build_activity_timeline_chart(
     """Build multimodal activity timeline (0-100) with shaded activity zones."""
     fig = go.Figure()
 
-    # Subtle background activity zones
     fig.add_hrect(
         y0=0, y1=30, fillcolor="#64748b", opacity=0.08, line_width=0,
         annotation_text="Low Activity (<30)", annotation_position="top left",
@@ -43,10 +39,10 @@ def build_activity_timeline_chart(
             x=times,
             y=scores,
             mode="lines+markers",
-            name="Observable Activity Index",
+            name="Observable Activity Proxy",
             line=dict(color=COLOR_PRIMARY, width=2.5, shape="spline", smoothing=0.3),
-            marker=dict(size=5, color=COLOR_PRIMARY),
-            hovertemplate="Time: %{x:.1f}s<br>Activity Index: %{y:.1f}<extra></extra>",
+            marker=dict(size=6, color=COLOR_PRIMARY),
+            hovertemplate="Time: %{x:.1f}s<br>Activity Proxy: %{y:.1f}/100<extra></extra>",
         )
     )
 
@@ -54,7 +50,7 @@ def build_activity_timeline_chart(
         title="Multimodal Classroom Activity Timeline (0–100 Physical Proxy)",
         height=320,
         xaxis_title="Session Elapsed Time (seconds)",
-        yaxis_title="Activity Index (Proxy)",
+        yaxis_title="Activity Proxy (0–100)",
     )
     layout["yaxis"]["range"] = [0, 105]
     fig.update_layout(layout)
@@ -161,7 +157,7 @@ def build_attendance_distribution_chart(
     pending_cnt: int,
 ) -> go.Figure:
     """Build donut chart showing breakdown of attendance classifications."""
-    labels = ["Present", "Insufficient Presence", "Pending Review"]
+    labels = ["Present / Confirmed", "Insufficient Presence", "Pending Confirmation"]
     values = [present_cnt, insufficient_cnt, pending_cnt]
     colors = [
         STATUS_COLORS["success"]["accent"],
@@ -196,7 +192,6 @@ def build_feature_importance_chart(
     importances: List[float],
 ) -> go.Figure:
     """Build horizontal bar chart for model feature importance in Research workspace."""
-    # Sort by importance ascending for clean bottom-up horizontal bar
     paired = sorted(zip(feature_names, importances), key=lambda x: x[1])
     sorted_names = [p[0] for p in paired]
     sorted_vals = [p[1] for p in paired]
@@ -215,11 +210,51 @@ def build_feature_importance_chart(
     )
 
     layout = get_themed_plotly_layout(
-        title="ML Feature Importance Rankings (Random Forest / Gradient Boosting)",
+        title="Classifier Feature Importance Rankings",
         height=360,
         xaxis_title="Relative Feature Weight / Importance",
         yaxis_title=None,
         show_legend=False,
     )
+    fig.update_layout(layout)
+    return fig
+
+
+def build_longitudinal_trend_chart(
+    session_labels: List[str],
+    presence_rates: List[float],
+    activity_scores: List[float],
+) -> go.Figure:
+    """Build longitudinal comparison bar+line chart across historical sessions."""
+    fig = go.Figure()
+    fig.add_trace(
+        go.Bar(
+            x=session_labels,
+            y=presence_rates,
+            name="Avg Presence %",
+            marker_color=STATUS_COLORS["success"]["accent"],
+            opacity=0.85,
+            hovertemplate="%{x}<br>Presence: %{y:.1f}%<extra></extra>",
+        )
+    )
+    fig.add_trace(
+        go.Scatter(
+            x=session_labels,
+            y=activity_scores,
+            name="Mean Activity Proxy",
+            mode="lines+markers",
+            line=dict(color=COLOR_PRIMARY, width=2.5),
+            marker=dict(size=7, color=COLOR_PRIMARY),
+            hovertemplate="%{x}<br>Activity Proxy: %{y:.1f}/100<extra></extra>",
+        )
+    )
+
+    layout = get_themed_plotly_layout(
+        title="Cross-Session Attendance & Activity Trends",
+        height=310,
+        xaxis_title="Session",
+        yaxis_title="Score / Percentage (0–100)",
+    )
+    layout["yaxis"]["range"] = [0, 105]
     fig.update_layout(layout)
     return fig

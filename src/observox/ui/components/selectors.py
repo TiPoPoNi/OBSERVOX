@@ -13,31 +13,38 @@ def session_selector(
     label: str = "Select Session to Inspect:",
     key: str = "session_select",
 ) -> Optional[str]:
-    """Render a reusable session dropdown and return the selected session ID."""
+    """Render a reusable session dropdown distinguishing synthetic demo vs local classroom sessions."""
     sessions = db.list_sessions(limit=100)
     if not sessions:
         render_empty_state(
             title="No Recorded Sessions Found",
-            description="Start a live recording in the 'Live Session' workspace or load a synthetic classroom demo to inspect analytics.",
+            description=(
+                "Start a session in 'Session Studio' or click 'Load Synthetic Demo' in the sidebar "
+                "to explore classroom attendance and multimodal analytics."
+            ),
             icon="📊",
         )
         return None
 
     default_id = st.session_state.get("selected_session_id") or st.session_state.get("current_session_id")
     sess_ids = [s["id"] for s in sessions]
-    default_idx = 0
-    if default_id in sess_ids:
-        default_idx = sess_ids.index(default_id)
+    default_idx = sess_ids.index(default_id) if default_id in sess_ids else 0
+
+    meta_map = {s["id"]: s for s in sessions}
+
+    def _format_sess(sid: str) -> str:
+        s = meta_map.get(sid, {})
+        origin = "DEMO" if s.get("is_demo") else "LOCAL"
+        status = str(s.get("status", "")).upper()
+        title = s.get("title", "Session")
+        subj = s.get("subject", "General")
+        return f"[{origin} | {status}] {title} — {subj} ({sid[:12]})"
 
     selected = st.selectbox(
         label,
         options=sess_ids,
         index=default_idx,
-        format_func=lambda sid: (
-            f"[{next((s['status'] for s in sessions if s['id'] == sid), '').upper()}] "
-            f"{next((s['title'] for s in sessions if s['id'] == sid), 'Session')} "
-            f"({sid[:8]}...)"
-        ),
+        format_func=_format_sess,
         key=key,
     )
     st.session_state["selected_session_id"] = selected

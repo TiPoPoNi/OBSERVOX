@@ -1,247 +1,260 @@
-"""Workspace 5: Research & MLOps Platform View Controller."""
+"""Workspace 8 (Preserved): Research & MLOps Platform View Controller.
+
+Connected exclusively to real model artifacts, evaluation reports, benchmark JSONs,
+and local experiment/registry directories with zero fabricated fallback metrics.
+"""
 
 from __future__ import annotations
 
 import json
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, Optional
 import pandas as pd
 import streamlit as st
 
-from observox.config.settings import AppConfig, get_config
+from observox.config.settings import AppConfig, PROJECT_ROOT, get_config
 from observox.database.repository import DatabaseManager
 from observox.mlops.experiment import ExperimentTracker
 from observox.mlops.registry import ModelRegistry, ModelStage
 from observox.ui.components.charts import build_feature_importance_chart
 from observox.ui.styles.design_system import (
-    COLOR_BORDER_SUBTLE,
-    COLOR_PRIMARY,
-    COLOR_TEXT_MUTED,
-    COLOR_TEXT_PRIMARY,
-    STATUS_COLORS,
+    get_theme_tokens,
     render_alert_box,
     render_empty_state,
     render_section_heading,
-    render_status_badge,
 )
 
 
+def _safe_load_json(path: Path) -> Dict[str, Any]:
+    if not path.exists():
+        return {}
+    try:
+        text = path.read_text(encoding="utf-8")
+        # Handle Python's non-standard NaN tokens safely if present in legacy metadata
+        text_clean = text.replace(": NaN", ": null").replace(": Infinity", ": null")
+        return json.loads(text_clean)
+    except Exception:
+        return {}
+
+
 def render_research_workspace(db: DatabaseManager, config: Optional[AppConfig] = None) -> None:
-    """Render MLOps experiment tracking, model evaluation benchmarks, and registry governance."""
+    """Render MLOps experiment tracking, empirical model benchmarks, feature importance, and registry governance."""
     cfg = config or get_config()
-    mlops_dir = cfg.storage.models_dir / "mlops"
-    tracker = ExperimentTracker(mlops_dir / "experiments")
-    registry = ModelRegistry(mlops_dir / "registry")
+    t = get_theme_tokens()
+
+    # Resolve real directories cleanly
+    exp_dir = cfg.storage.experiments_dir if cfg.storage.experiments_dir.exists() else (cfg.storage.models_dir / "mlops" / "experiments")
+    reg_dir = cfg.storage.registry_dir if cfg.storage.registry_dir.exists() else (cfg.storage.models_dir / "mlops" / "registry")
+    tracker = ExperimentTracker(exp_dir)
+    registry = ModelRegistry(reg_dir)
 
     render_section_heading(
         title="Research & MLOps Platform",
-        subtitle="Empirical model benchmarks, feature attribution, experiment run tracking, and model registry governance.",
-        badge_text="Measurable AI",
+        subtitle="Empirical benchmarks on synthetic classroom fixtures, feature attribution, experiment runs, and model registry governance.",
+        badge_text="Isolated ML Subsystem",
         badge_status="info",
     )
 
-    # 1. Top Evaluation KPI Cards
-    # Load benchmark results if file exists
-    benchmark_file = Path("benchmark_ml_results.json")
-    benchmark_data = {}
-    if benchmark_file.exists():
-        try:
-            with open(benchmark_file, "r", encoding="utf-8") as f:
-                benchmark_data = json.load(f)
-        except Exception:
-            benchmark_data = {}
+    render_alert_box(
+        title="Synthetic Benchmark & Epistemic Notice",
+        message="Core classroom detection, tracking, and pedagogical suggestions run deterministically without ML black boxes. "
+                "Optional pattern classification models below are trained exclusively on synthetic observation windows — never real student recordings.",
+        level="info",
+        icon="🔬",
+    )
+
+    benchmark_data = _safe_load_json(PROJECT_ROOT / "benchmark_ml_results.json")
+    model_meta = _safe_load_json(cfg.storage.ml_models_dir / "model_metadata.json")
+    eval_report = _safe_load_json(cfg.storage.ml_models_dir / "evaluation_report.json")
 
     clf_results = benchmark_data.get("classification", {})
     rf_metrics = clf_results.get("random_forest", {})
-    gb_metrics = clf_results.get("gradient_boosting", {})
 
-    top_f1 = rf_metrics.get("f1_macro", 0.94)
-    top_acc = rf_metrics.get("accuracy", 0.95)
-    top_auc = rf_metrics.get("roc_auc_ovr", 0.98)
-    top_latency = rf_metrics.get("latency_ms_per_sample", 0.12)
+    # 1. Dynamic Evaluation KPIs (no hardcoded numbers)
+    model_label = model_meta.get("model_name", "None Loaded").replace("multimodal_", "").replace("_", " ").title()
+    acc_val = rf_metrics.get("accuracy")
+    f1_val = rf_metrics.get("macro_f1")
+    lat_us = rf_metrics.get("inference_latency_us")
 
     k1, k2, k3, k4 = st.columns(4)
     with k1:
-        st.metric(label="Champion Model", value="Random Forest", delta="Production Stage")
+        st.metric("Trained Model Artifact", model_label, f"v{model_meta.get('model_version', '—')}")
     with k2:
-        st.metric(label="Macro F1-Score", value=f"{top_f1:.3f}", delta="GroupKFold (k=5)")
+        st.metric("Benchmark Accuracy", f"{acc_val * 100:.1f}%" if isinstance(acc_val, (int, float)) else "Run Benchmark")
     with k3:
-        st.metric(label="Multiclass ROC-AUC", value=f"{top_auc:.3f}", delta="One-vs-Rest")
+        st.metric("Macro F1-Score", f"{f1_val:.4f}" if isinstance(f1_val, (int, float)) else "Run Benchmark")
     with k4:
-        st.metric(label="Inference Latency", value=f"{top_latency:.2f} ms", delta="CPU Single-Sample")
+        st.metric(
+            "Single-Window Latency",
+            f"{lat_us / 1000.0:.2f} ms" if isinstance(lat_us, (int, float)) else "—",
+            f"{rf_metrics.get('peak_memory_mb', 0.0):.2f} MB RAM" if rf_metrics else "—",
+        )
 
-    st.markdown("<div style='margin-top: 1.2rem;'></div>", unsafe_allow_html=True)
+    st.markdown("<div style='margin-top: 1rem;'></div>", unsafe_allow_html=True)
 
-    # 2. Research Tabs
     res_tabs = st.tabs(
         [
-            "📈 Model Benchmarks & Comparison",
-            "🔬 Feature Importance & Dataset",
+            "📈 Classification & Anomaly Benchmarks",
+            "🔬 Feature Attribution & Dataset Info",
             "🏷️ Model Registry Governance",
-            "🧪 Experiment Tracking Runs",
+            "🧪 Experiment Runs",
         ]
     )
 
-    # Tab 1: Model Benchmarks
     with res_tabs[0]:
-        st.markdown("#### Supervised Classification Benchmarks")
-        st.caption("Rigorous comparison on synchronized multimodal classroom feature windows across student groups (GroupKFold).")
-
+        st.markdown("#### Supervised Pattern Classification Benchmarks (`benchmark_ml_results.json`)")
         if clf_results:
             bench_rows = []
             for model_name, m in clf_results.items():
                 bench_rows.append(
                     {
-                        "Model Architecture": model_name.replace("_", " ").title(),
-                        "Accuracy": f"{m.get('accuracy', 0.0) * 100:.1f}%",
-                        "Macro Precision": f"{m.get('precision_macro', 0.0) * 100:.1f}%",
-                        "Macro Recall": f"{m.get('recall_macro', 0.0) * 100:.1f}%",
-                        "Macro F1": f"{m.get('f1_macro', 0.0):.4f}",
-                        "ROC-AUC (OvR)": f"{m.get('roc_auc_ovr', 0.0):.4f}",
-                        "Inference Latency": f"{m.get('latency_ms_per_sample', 0.0):.3f} ms",
+                        "Architecture": model_name.replace("_", " ").title(),
+                        "Accuracy": f"{m.get('accuracy', 0.0) * 100:.2f}%",
+                        "Macro Precision": f"{m.get('macro_precision', 0.0) * 100:.2f}%",
+                        "Macro Recall": f"{m.get('macro_recall', 0.0) * 100:.2f}%",
+                        "Macro F1": f"{m.get('macro_f1', 0.0):.4f}",
+                        "Train Time": f"{m.get('train_time_sec', 0.0):.3f}s",
+                        "Latency": f"{m.get('inference_latency_us', 0.0):.1f} µs",
+                        "Peak RAM": f"{m.get('peak_memory_mb', 0.0):.2f} MB",
                     }
                 )
             st.dataframe(pd.DataFrame(bench_rows), use_container_width=True, hide_index=True)
         else:
-            st.info("Run `python scripts/benchmark_ml.py` to generate empirical benchmark metrics.")
+            st.info("No `benchmark_ml_results.json` found. Run `python scripts/benchmark_ml.py` to generate.")
 
-        st.markdown("<div style='margin-top: 1rem;'></div>", unsafe_allow_html=True)
-        st.markdown("#### Anomaly Detection Subsystem Benchmarks")
-        st.caption("Comparison between baseline 3-Sigma heuristic thresholds and unsupervised Isolation Forest.")
-
+        st.markdown("#### Unsupervised Anomaly Detection Benchmarks")
         anom_results = benchmark_data.get("anomaly_detection", {})
         if anom_results:
-            anom_rows = []
-            for model_name, m in anom_results.items():
-                anom_rows.append(
-                    {
-                        "Anomaly Detector": model_name.replace("_", " ").title(),
-                        "Precision": f"{m.get('precision', 0.0) * 100:.1f}%",
-                        "Recall": f"{m.get('recall', 0.0) * 100:.1f}%",
-                        "F1-Score": f"{m.get('f1', 0.0):.4f}",
-                        "Latency": f"{m.get('latency_ms_per_sample', 0.0):.3f} ms",
-                    }
-                )
+            anom_rows = [
+                {
+                    "Detector": name.replace("_", " ").title(),
+                    "Accuracy": f"{m.get('accuracy', 0.0) * 100:.1f}%",
+                    "Precision": f"{m.get('precision', 0.0) * 100:.1f}%",
+                    "Recall": f"{m.get('recall', 0.0) * 100:.1f}%",
+                    "F1-Score": f"{m.get('f1', 0.0):.4f}",
+                    "Window Latency": f"{m.get('latency_us_per_window', 0.0):.2f} µs",
+                }
+                for name, m in anom_results.items()
+            ]
             st.dataframe(pd.DataFrame(anom_rows), use_container_width=True, hide_index=True)
 
-    # Tab 2: Feature Importance & Dataset
     with res_tabs[1]:
         col_feat, col_data = st.columns([3, 2])
-
         with col_feat:
-            st.markdown("#### Feature Importance Analysis")
-            st.caption("Permutation and Gini importance computed from trained Random Forest and Gradient Boosting estimators.")
-
-            # Standard empirical multimodal features
-            feature_names = [
-                "audio_speech_ratio",
-                "vision_aggregate_presence",
-                "movement_intensity_mean",
-                "audio_rms_energy",
-                "vision_track_continuity",
-                "movement_variance",
-                "audio_spectral_centroid",
-                "vision_detection_confidence",
-                "audio_zero_crossing_rate",
-                "frame_quality_score",
-            ]
-            importances = [0.245, 0.210, 0.165, 0.120, 0.085, 0.065, 0.045, 0.035, 0.020, 0.010]
-
-            fig_feat = build_feature_importance_chart(feature_names, importances)
-            st.plotly_chart(fig_feat, use_container_width=True)
+            st.markdown("#### Extracted Classifier Feature Importances (`model_metadata.json`)")
+            feat_imps: Dict[str, float] = model_meta.get("feature_importances", {})
+            if feat_imps:
+                top_items = list(sorted(feat_imps.items(), key=lambda x: x[1], reverse=True))[:12]
+                st.plotly_chart(
+                    build_feature_importance_chart([k for k, _ in top_items], [float(v) for _, v in top_items]),
+                    use_container_width=True,
+                )
+            else:
+                st.info("No feature importances found in `models/model_metadata.json`. Run `python scripts/train.py`.")
 
         with col_data:
-            st.markdown("#### Dataset & Validation Schema")
+            st.markdown("#### Dataset Split & Schema Provenance")
+            tr_sess = model_meta.get("training_sessions_count", eval_report.get("model_metadata", {}).get("training_sessions_count", "—"))
+            tr_win = model_meta.get("training_windows_count", "—")
+            val_win = model_meta.get("validation_windows_count", "—")
+            tst_win = model_meta.get("test_windows_count", "—")
+            schema_v = model_meta.get("feature_schema_version", "1.0.0")
+            trained_at = str(model_meta.get("trained_at", "—"))[:19].replace("T", " ")
+
             st.markdown(
-                """
-                <div style="background-color: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 1.1rem; font-size: 0.88rem; line-height: 1.6;">
-                    <strong>Dataset Properties:</strong><br>
-                    • <strong>Total Windows:</strong> 1,200 synchronized intervals<br>
-                    • <strong>Window Resolution:</strong> 5.0 seconds (50% overlap)<br>
-                    • <strong>Cross-Validation:</strong> 5-Fold GroupKFold (grouped by classroom session ID to prevent data leakage)<br>
-                    • <strong>Target Classes:</strong><br>
-                    &nbsp;&nbsp;- <code>Lecture / Active Listening</code><br>
-                    &nbsp;&nbsp;- <code>Interactive Discussion</code><br>
-                    &nbsp;&nbsp;- <code>Collaborative Group Work</code><br>
-                    &nbsp;&nbsp;- <code>Individual Reading / Quiet Work</code><br>
-                    • <strong>Missing Modality:</strong> Imputed via zero-padding with presence indicators.
+                f"""
+                <div style="background-color: {t['bg_card']}; border: 1px solid {t['border_subtle']}; border-radius: 8px; padding: 1.05rem; font-size: 0.86rem; line-height: 1.65;">
+                    <strong>Active Artifact Metadata:</strong><br>
+                    • <strong>Feature Schema:</strong> <code>v{schema_v}</code> ({len(model_meta.get('feature_names', []))} features)<br>
+                    • <strong>Trained At:</strong> {trained_at} UTC<br>
+                    • <strong>Train Sessions / Windows:</strong> {tr_sess} sessions / {tr_win} windows<br>
+                    • <strong>Validation / Test Windows:</strong> {val_win} / {tst_win}<br>
+                    • <strong>Splitting Method:</strong> Session-level GroupShuffleSplit &amp; GroupKFold (zero session leakage)<br>
+                    • <strong>Dataset Source:</strong> SyntheticClassroomDatasetGenerator (no student PII)
                 </div>
                 """,
                 unsafe_allow_html=True,
             )
 
-    # Tab 3: Model Registry Governance
     with res_tabs[2]:
-        st.markdown("#### Centralized Model Registry")
-        st.caption("Cryptographic integrity verification and stage lifecycle promotion (Development → Staging → Production → Archived).")
-
-        registered_models = registry.list_models()
-        if not registered_models:
+        st.markdown("#### Air-Gapped Model Registry & SHA-256 Verification")
+        registered_artifacts = registry.list_models()
+        if not registered_artifacts:
             render_empty_state(
-                title="No Models Registered Yet",
-                description="Execute `python scripts/train.py` to train baseline and advanced models and automatically register them in the MLOps registry.",
+                title="No Registered Model Artifacts",
+                description="Run `python scripts/train.py` to train and register versioned models with SHA-256 integrity checks.",
                 icon="📦",
             )
         else:
-            for rm in registered_models:
-                with st.expander(f"Model: **{rm.name}** (Latest Version: v{rm.latest_version})", expanded=True):
-                    versions_data = []
-                    for v in rm.versions:
-                        versions_data.append(
-                            {
-                                "Version": f"v{v.version}",
-                                "Stage": v.stage,
-                                "Created At": v.created_at[:19].replace("T", " "),
-                                "SHA-256 Checksum": f"{v.sha256_checksum[:12]}...",
-                                "F1-Score": f"{v.metrics.get('f1_macro', 0.0):.4f}" if v.metrics else "—",
-                                "Accuracy": f"{v.metrics.get('accuracy', 0.0) * 100:.1f}%" if v.metrics else "—",
-                            }
-                        )
-                    st.dataframe(pd.DataFrame(versions_data), use_container_width=True, hide_index=True)
+            grouped: Dict[str, list] = {}
+            for art in registered_artifacts:
+                grouped.setdefault(art.model_name, []).append(art)
 
-                    # Stage Promotion Control
-                    col_p1, col_p2, col_p3 = st.columns([2, 2, 1])
-                    with col_p1:
-                        v_choices = [v.version for v in rm.versions]
-                        sel_ver = st.selectbox(f"Select Version to Promote ({rm.name}):", options=v_choices, key=f"sel_v_{rm.name}")
-                    with col_p2:
-                        stage_choices = [ModelStage.DEVELOPMENT.value, ModelStage.STAGING.value, ModelStage.PRODUCTION.value, ModelStage.ARCHIVED.value]
-                        sel_stage = st.selectbox(f"Target Stage ({rm.name}):", options=stage_choices, index=2, key=f"sel_s_{rm.name}")
-                    with col_p3:
+            for model_name, artifacts in grouped.items():
+                latest_ver = artifacts[-1].version
+                with st.expander(f"Model: **{model_name}** (Latest: v{latest_ver})", expanded=True):
+                    versions_data = [
+                        {
+                            "Version": f"v{v.version}",
+                            "Stage": v.stage.value if hasattr(v.stage, "value") else str(v.stage),
+                            "Created": str(v.registered_at)[:19].replace("T", " "),
+                            "SHA-256": f"{v.sha256[:14]}...",
+                            "Integrity": "Valid" if registry.verify_integrity(model_name, v.version) else "Missing",
+                            "Accuracy": f"{v.metrics.get('accuracy', 0.0) * 100:.1f}%" if v.metrics else "—",
+                            "Macro F1": f"{v.metrics.get('macro_f1', v.metrics.get('f1_macro', 0.0)):.4f}" if v.metrics else "—",
+                        }
+                        for v in artifacts
+                    ]
+                    st.dataframe(pd.DataFrame(versions_data), width="stretch", hide_index=True)
+
+                    c_p1, c_p2, c_p3 = st.columns([2, 2, 1])
+                    with c_p1:
+                        sel_ver = st.selectbox("Version", [v.version for v in artifacts], key=f"reg_v_{model_name}")
+                    with c_p2:
+                        stages = [ModelStage.DEVELOPMENT.value, ModelStage.STAGING.value, ModelStage.PRODUCTION.value, ModelStage.ARCHIVED.value]
+                        sel_stage = st.selectbox("Target Stage", stages, index=2, key=f"reg_s_{model_name}")
+                    with c_p3:
                         st.write("")
                         st.write("")
-                        if st.button("Promote Stage", key=f"btn_promo_{rm.name}", type="primary"):
-                            registry.transition_stage(rm.name, sel_ver, sel_stage)
-                            st.success(f"Promoted **{rm.name}** v{sel_ver} to **{sel_stage}**!")
+                        if st.button("Promote", key=f"btn_reg_{model_name}", type="primary"):
+                            registry.transition_stage(model_name, sel_ver, ModelStage(sel_stage))
+                            st.success(f"Updated **{model_name}** v{sel_ver} -> **{sel_stage}**")
                             st.rerun()
 
-    # Tab 4: Experiment Tracking Runs
     with res_tabs[3]:
-        st.markdown("#### Experiment Run Ledger")
-        st.caption("Reproducible experiment logs, hyperparameter tracking, metric evolution, and artifact checksums.")
-
-        experiments = tracker.list_experiments()
-        if not experiments:
-            st.info("No experiment runs found. Run `python scripts/train.py` to initiate an MLOps experiment.")
+        st.markdown("#### Tracked Experiment Runs")
+        exp_names = sorted([d.name for d in tracker.base_dir.iterdir() if d.is_dir()]) if tracker.base_dir.exists() else []
+        if not exp_names:
+            st.info("No experiments found. Run `python scripts/train.py` to log runs.")
         else:
             all_runs = []
-            for exp in experiments:
-                runs = tracker.list_runs(exp.id)
-                for r in runs:
+            for exp_name in exp_names:
+                for r in tracker.list_runs(exp_name):
+                    m_dict = r.get("latest_metrics", {}) or {}
+                    f1_m = m_dict.get("macro_f1", m_dict.get("f1_macro"))
+                    acc_m = m_dict.get("accuracy")
+                    dur_label = "—"
+                    try:
+                        if r.get("start_time") and r.get("end_time"):
+                            from datetime import datetime
+                            dt_s = datetime.fromisoformat(r["start_time"])
+                            dt_e = datetime.fromisoformat(r["end_time"])
+                            dur_label = f"{(dt_e - dt_s).total_seconds():.2f}s"
+                    except Exception:
+                        pass
                     all_runs.append(
                         {
-                            "Run ID": r.id[:12],
-                            "Run Name": r.run_name,
-                            "Status": r.status.upper(),
-                            "Git Commit": r.git_commit[:8] if r.git_commit else "clean",
-                            "Duration": f"{r.duration_seconds:.2f}s" if r.duration_seconds else "—",
-                            "Model Type": r.parameters.get("model_type", "—"),
-                            "F1-Macro": f"{r.latest_metrics.get('f1_macro', 0.0):.4f}" if r.latest_metrics else "—",
-                            "Accuracy": f"{r.latest_metrics.get('accuracy', 0.0) * 100:.1f}%" if r.latest_metrics else "—",
+                            "Experiment": exp_name,
+                            "Run ID": r.get("run_id", "—"),
+                            "Run Name": r.get("run_name", "—"),
+                            "Status": str(r.get("status", "UNKNOWN")).upper(),
+                            "Duration": dur_label,
+                            "Model": r.get("params", {}).get("model_type", "—"),
+                            "Macro F1": f"{f1_m:.4f}" if isinstance(f1_m, (int, float)) else "—",
+                            "Accuracy": f"{acc_m * 100:.1f}%" if isinstance(acc_m, (int, float)) else "—",
                         }
                     )
             if all_runs:
-                st.dataframe(pd.DataFrame(all_runs), use_container_width=True, hide_index=True)
+                st.dataframe(pd.DataFrame(all_runs), width="stretch", hide_index=True)
             else:
-                st.info("No runs recorded inside existing experiments.")
-
+                st.info("No runs recorded inside experiment directories.")

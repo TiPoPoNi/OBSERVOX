@@ -7,6 +7,7 @@ from observox.ui.components.charts import (
     build_attendance_distribution_chart,
     build_constituent_contributions_chart,
     build_feature_importance_chart,
+    build_longitudinal_trend_chart,
     build_modality_signals_chart,
 )
 from observox.ui.components.header import render_header
@@ -22,4 +23,5 @@ __all__ = [
     "build_constituent_contributions_chart",
     "build_attendance_distribution_chart",
     "build_feature_importance_chart",
+    "build_longitudinal_trend_chart",
 ]

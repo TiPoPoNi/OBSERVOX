@@ -1,21 +1,21 @@
-"""Workspace 1: Dashboard Overview View Controller."""
+"""Workspace 1: Overview Dashboard View Controller."""
 
 from __future__ import annotations
 
+import shutil
 import time
-from typing import Any, Optional
+from typing import Optional
 import pandas as pd
 import streamlit as st
 
 from observox.analytics.reporting import generate_synthetic_demo_session
+from observox.analytics.session_analytics import generate_session_summary
 from observox.config.settings import AppConfig, get_config
 from observox.core.schemas.session import SessionStatus
 from observox.database.repository import DatabaseManager
+from observox.ui.components.charts import build_longitudinal_trend_chart
 from observox.ui.styles.design_system import (
-    COLOR_BORDER_SUBTLE,
-    COLOR_PRIMARY,
-    COLOR_TEXT_MUTED,
-    COLOR_TEXT_PRIMARY,
+    get_theme_tokens,
     render_alert_box,
     render_empty_state,
     render_metric_card,
@@ -25,183 +25,216 @@ from observox.ui.styles.design_system import (
 
 
 def render_dashboard_overview(db: DatabaseManager, config: Optional[AppConfig] = None) -> None:
-    """Render top-level executive metrics, recent sessions, and active alerts."""
+    """Render top-level executive metrics, system readiness, attendance trends, and recent sessions."""
     cfg = config or get_config()
+    t = get_theme_tokens()
 
     render_section_heading(
-        title="Dashboard Overview",
-        subtitle="Executive classroom intelligence summary, multimodal quality indices, and operational telemetry.",
-        badge_text="Real-Time Data",
-        badge_status="info",
+        title="Overview Dashboard",
+        subtitle="Executive classroom telemetry, attendance confirmation status, system readiness, and privacy posture.",
+        badge_text="Demo Mode" if cfg.demo_mode else "Local-First",
+        badge_status="warning" if cfg.demo_mode else "success",
     )
 
-    # 1. Live Session Alert Banner (if active)
+    # 1. Active Session Alert Banner
     is_active = st.session_state.get("session_active", False)
     active_sid = st.session_state.get("current_session_id")
     if is_active and active_sid:
-        elapsed = int(time.time() - (st.session_state.get("session_start_time") or time.time()))
+        elapsed = int(time.time() - (st.session_state.get("session_start_time") or time.time()) + st.session_state.get("session_accumulated_seconds", 0.0))
         mins, secs = divmod(elapsed, 60)
         track_cnt = len(st.session_state.get("live_track_events", {}))
         render_alert_box(
-            title=f"Active Observation Recording in Progress — Session `{active_sid}`",
-            message=f"Elapsed time: <b>{mins:02d}:{secs:02d}</b> | Active participant tracks detected: <b>{track_cnt}</b>. "
-                    f"Navigate to the 'Live Session' workspace to view the camera feed or finalize recording.",
+            title=f"Active Observation Session in Progress — {active_sid}",
+            message=f"Elapsed time: <b>{mins:02d}:{secs:02d}</b> | Active anonymous tracks: <b>{track_cnt}</b>. "
+                    f"Use <b>Session Studio</b> in the sidebar to manage or finalize the session.",
             level="warning",
             icon="📹",
         )
 
-    # 2. Aggregated Metrics from SQLite Database
+    # 2. Scope filter: All vs Private Local vs Synthetic Demo
+    scope_col1, scope_col2 = st.columns([2, 3])
+    with scope_col1:
+        scope_filter = st.selectbox(
+            "Dataset View Scope",
+            options=["all", "local", "demo"],
+            format_func=lambda v: {
+                "all": "All Sessions (Local + Synthetic Demo)",
+                "local": "Local Classroom Sessions Only",
+                "demo": "Synthetic Demo Sessions Only",
+            }[v],
+            key="overview_scope_filter",
+        )
+    with scope_col2:
+        # Privacy & Epistemic Notice strip
+        st.caption(
+            "Privacy Status: Anonymous ephemeral spatial tracking only • Zero cloud offloading • "
+            "No biometric recognition or psychological claims."
+        )
+
+    is_demo_arg = None if scope_filter == "all" else (scope_filter == "demo")
     stats = db.count_overview_stats()
-    recent_sessions = db.list_sessions(limit=10)
+    recent_sessions = db.list_sessions(limit=25, is_demo=is_demo_arg)
 
-    # Calculate real audio/visual quality indicators from latest session
+    # Compute genuine activity & confidence metrics from latest session in scope
     latest_fusion_scores = []
-    latest_audio_metrics = []
-    latest_tracking_events = []
     if recent_sessions:
-        latest_sid = recent_sessions[0]["id"]
-        latest_fusion_scores = db.get_fusion_scores(latest_sid)
-        latest_audio_metrics = db.get_audio_metrics(latest_sid)
-        latest_tracking_events = db.get_tracking_events(latest_sid)
+        latest_fusion_scores = db.get_fusion_scores(recent_sessions[0]["id"])
 
-    # Activity Index (Proxy)
     avg_recent_activity = (
-        sum(s["activity_score"] for s in latest_fusion_scores) / len(latest_fusion_scores)
-        if latest_fusion_scores else 0.0
+        sum(float(s["activity_score"]) for s in latest_fusion_scores) / len(latest_fusion_scores)
+        if latest_fusion_scores
+        else None
+    )
+    avg_signal_conf = (
+        sum(float(s.get("confidence", 0.0)) for s in latest_fusion_scores) / len(latest_fusion_scores)
+        if latest_fusion_scores
+        else None
     )
 
-    # Visual Quality Indicator: mean detection confidence
-    avg_visual_conf = (
-        sum(t.get("confidence", 0.0) for t in latest_tracking_events) / len(latest_tracking_events)
-        if latest_tracking_events else 0.0
+    active_count = sum(
+        1 for s in recent_sessions if s.get("status") in (SessionStatus.ACTIVE.value, SessionStatus.PAUSED.value)
     )
 
-    # Audio Quality Indicator: mean speech activity ratio or RMS energy
-    avg_audio_energy = (
-        sum(a.get("rms_energy", 0.0) for a in latest_audio_metrics) / len(latest_audio_metrics)
-        if latest_audio_metrics else 0.0
-    )
-
-    # Top KPI Cards
+    # 3. Top Executive KPIs
     col1, col2, col3, col4, col5 = st.columns(5)
     with col1:
         st.metric(
             label="Total Sessions",
-            value=stats["total_sessions"],
-            delta=f"{sum(1 for s in recent_sessions if s['status'] == SessionStatus.ACTIVE.value)} Active",
+            value=len(recent_sessions) if scope_filter != "all" else stats["total_sessions"],
+            delta=f"{stats.get('private_sessions', 0)} Local / {stats.get('demo_sessions', 0)} Demo",
         )
     with col2:
+        confirmed_cnt = stats.get("confirmed_attendance_records", 0)
+        total_rec = stats.get("total_attendance_records", 0)
         st.metric(
-            label="Total Attendees",
-            value=stats["total_attendance_records"],
-            delta="Cumulative",
+            label="Confirmed Attendance",
+            value=f"{confirmed_cnt} / {total_rec}",
+            delta="Teacher-verified",
         )
     with col3:
         avg_pres = stats["avg_presence_percentage"]
         st.metric(
-            label="Avg Presence Rate",
+            label="Avg Presence Estimate",
             value=f"{avg_pres:.1f}%",
-            delta="Presence threshold met" if avg_pres >= 75 else "Below target",
-            delta_color="normal" if avg_pres >= 75 else "inverse",
+            delta="Across present tracks" if total_rec > 0 else "No records yet",
         )
     with col4:
         st.metric(
-            label="Latest Activity Proxy",
-            value=f"{avg_recent_activity:.1f} / 100" if avg_recent_activity > 0 else "—",
-            delta="Observable proxy",
+            label="Active Sessions",
+            value=active_count,
+            delta="Unclosed / Live" if active_count > 0 else "All finalized",
         )
     with col5:
-        vis_quality_pct = int(avg_visual_conf * 100) if avg_visual_conf > 0 else (88 if latest_fusion_scores else 0)
         st.metric(
-            label="Signal Quality Index",
-            value=f"{vis_quality_pct}%" if vis_quality_pct > 0 else "—",
-            delta="Multimodal fidelity",
+            label="Latest Activity Proxy",
+            value=f"{avg_recent_activity:.1f} / 100" if avg_recent_activity is not None else "—",
+            delta=f"Conf: {int(avg_signal_conf * 100)}%" if avg_signal_conf is not None else "No fusion data",
         )
 
-    st.markdown("<div style='margin-top: 1.2rem;'></div>", unsafe_allow_html=True)
+    st.markdown("<div style='margin-top: 1rem;'></div>", unsafe_allow_html=True)
 
-    # 3. Operational Quick Action & System Notice
-    banner_col, action_col = st.columns([3, 1])
-    with banner_col:
-        latest_title = recent_sessions[0]["title"] if recent_sessions else "No recordings yet"
-        latest_id_short = recent_sessions[0]["id"][:12] if recent_sessions else "—"
+    # 4. System Readiness Strip + Quick Actions
+    readiness_col, actions_col = st.columns([3, 2])
+    with readiness_col:
+        try:
+            db_latency = db.ping()
+            db_ok = True
+        except Exception:
+            db_latency = -1.0
+            db_ok = False
+        model_ok = cfg.storage.face_model_path.exists()
+        ffmpeg_ok = shutil.which("ffmpeg") is not None
+
+        db_badge = render_status_badge(f"DB OK ({db_latency:.1f} ms)" if db_ok else "DB ERROR", "success" if db_ok else "danger")
+        model_badge = render_status_badge("MediaPipe Ready" if model_ok else "Model Missing", "success" if model_ok else "danger")
+        ff_badge = render_status_badge("FFmpeg Ready" if ffmpeg_ok else "FFmpeg Optional", "success" if ffmpeg_ok else "neutral")
+        priv_badge = render_status_badge("No Biometrics Stored", "info")
+
         st.markdown(
             f"""
-            <div style="background-color: #ffffff; border: 1px solid {COLOR_BORDER_SUBTLE};
-                        border-radius: 8px; padding: 1rem 1.25rem;">
-                <div style="font-size: 0.82rem; font-weight: 600; text-transform: uppercase; color: {COLOR_TEXT_MUTED}; margin-bottom: 4px;">
-                    Latest Recording Environment
+            <div style="background-color: {t['bg_card']}; border: 1px solid {t['border_subtle']};
+                        border-radius: 8px; padding: 0.9rem 1.15rem;">
+                <div style="font-size: 0.76rem; font-weight: 600; text-transform: uppercase;
+                            color: {t['text_muted']}; margin-bottom: 0.5rem;">
+                    System Readiness &amp; Privacy Status
                 </div>
-                <div style="font-size: 1.05rem; font-weight: 700; color: {COLOR_TEXT_PRIMARY};">
-                    {latest_title} <span style="font-size: 0.85rem; font-weight: 400; color: {COLOR_TEXT_MUTED};">(`{latest_id_short}`)</span>
-                </div>
-                <div style="font-size: 0.85rem; color: #475569; margin-top: 4px;">
-                    All signals are processed 100% locally with ephemeral frames and no cloud dependency.
+                <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+                    {db_badge} {model_badge} {ff_badge} {priv_badge}
                 </div>
             </div>
             """,
             unsafe_allow_html=True,
         )
-    with action_col:
-        if st.button("🚀 Load Synthetic Demo", use_container_width=True, type="primary", key="btn_overview_demo"):
-            with st.spinner("Generating isolated demonstration records..."):
-                demo_id = generate_synthetic_demo_session(db)
-                st.session_state["selected_session_id"] = demo_id
-                st.session_state["current_session_id"] = demo_id
-                st.success(f"Generated demo `{demo_id}`!")
+
+    with actions_col:
+        qa1, qa2 = st.columns(2)
+        with qa1:
+            if st.button("🚀 Run Demo Session", use_container_width=True, type="primary", key="btn_overview_demo"):
+                with st.spinner("Creating synthetic demo session..."):
+                    demo_id = generate_synthetic_demo_session(db)
+                    st.session_state["selected_session_id"] = demo_id
+                    st.session_state["current_session_id"] = demo_id
+                    st.success(f"Demo created: `{demo_id}`")
+                    st.rerun()
+        with qa2:
+            if st.button("📹 Open Session Studio", use_container_width=True, key="btn_overview_studio"):
+                st.session_state["active_nav"] = "session-studio"
+                try:
+                    st.query_params["page"] = "session-studio"
+                except Exception:
+                    pass
                 st.rerun()
 
-    st.markdown("<div style='margin-top: 1.5rem;'></div>", unsafe_allow_html=True)
+    st.markdown("<div style='margin-top: 1.2rem;'></div>", unsafe_allow_html=True)
 
-    # 4. System Health & Privacy Alerts
-    unclosed_sessions = db.get_unclosed_sessions()
-    if unclosed_sessions and not is_active:
-        render_alert_box(
-            title=f"Unfinalized Sessions Detected ({len(unclosed_sessions)})",
-            message=f"There are {len(unclosed_sessions)} session(s) marked 'active' without proper closure. "
-                    f"Use the Live Session workspace to resume or finalize them cleanly.",
-            level="warning",
-            icon="⚠️",
-        )
-
-    # 5. Recent Sessions Data Table
-    st.markdown("#### 🗃️ Recent Classroom Observation Sessions")
-
+    # 5. Cross-Session Attendance & Activity Trend + Recent Sessions Table
     if not recent_sessions:
         render_empty_state(
-            title="No Recorded Sessions Found",
-            description="Start a live recording session or click 'Load Synthetic Demo' to populate classroom analytics.",
+            title="No Observation Sessions in Current Filter",
+            description="Launch a recording in Session Studio or click 'Run Demo Session' to generate synthetic classroom telemetry.",
             icon="🗂️",
         )
         return
 
-    # Render formatted table with status badges and duration
-    session_rows = []
-    for s in recent_sessions:
-        dur_s = s.get("duration_seconds") or 0.0
-        mins, secs = divmod(int(dur_s), 60)
-        status_val = s.get("status", "completed").upper()
-        session_rows.append(
-            {
-                "Status": status_val,
-                "Session Title": s.get("title", "Untitled Session"),
-                "Session ID": s["id"],
-                "Start Time": s.get("start_time", "—")[:19].replace("T", " ") if s.get("start_time") else "—",
-                "Duration": f"{mins}m {secs:02d}s",
-                "Created At": s.get("created_at", "—")[:19].replace("T", " ") if s.get("created_at") else "—",
-            }
+    chart_sessions = list(reversed(recent_sessions[:10]))
+    labels = []
+    pres_vals = []
+    act_vals = []
+    for s in chart_sessions:
+        sum_s = generate_session_summary(db, s["id"])
+        labels.append(f"{s['title'][:18]} ({s['id'][-6:]})")
+        pres_vals.append(float(sum_s.get("attendance", {}).get("average_presence_percentage", 0.0)))
+        act_vals.append(float(sum_s.get("activity", {}).get("mean_activity_score", 0.0)))
+
+    st.plotly_chart(
+        build_longitudinal_trend_chart(labels, pres_vals, act_vals),
+        use_container_width=True,
+    )
+
+    unclosed_sessions = db.get_unclosed_sessions()
+    if unclosed_sessions and not is_active:
+        render_alert_box(
+            title=f"Unfinalized Sessions Detected ({len(unclosed_sessions)})",
+            message=f"There are {len(unclosed_sessions)} session(s) left in 'active' or 'paused' state. "
+                    f"Inspect or close them in Session History or Session Studio.",
+            level="warning",
+            icon="⚠️",
         )
 
-    df_sessions = pd.DataFrame(session_rows)
-    st.dataframe(
-        df_sessions,
-        use_container_width=True,
-        hide_index=True,
-        column_config={
-            "Status": st.column_config.TextColumn("Status", width="small"),
-            "Session Title": st.column_config.TextColumn("Session Title", width="large"),
-            "Session ID": st.column_config.TextColumn("Session ID", width="medium"),
-            "Start Time": st.column_config.TextColumn("Start Time", width="medium"),
-            "Duration": st.column_config.TextColumn("Duration", width="small"),
-        },
-    )
+    st.markdown("#### 🗃️ Recent Classroom Sessions")
+    rows = []
+    for s in recent_sessions[:12]:
+        dur_s = float(s.get("duration_seconds") or 0.0)
+        mins, secs = divmod(int(dur_s), 60)
+        rows.append(
+            {
+                "Origin": "SYNTHETIC DEMO" if s.get("is_demo") else "LOCAL",
+                "Status": str(s.get("status", "completed")).upper(),
+                "Title": s.get("title", "Untitled"),
+                "Subject": s.get("subject", "General"),
+                "Type": str(s.get("session_type", "lecture")).replace("_", " ").title(),
+                "Duration": f"{mins}m {secs:02d}s",
+                "Session ID": s["id"],
+            }
+        )
+    st.dataframe(pd.DataFrame(rows), use_container_width=True, hide_index=True)
