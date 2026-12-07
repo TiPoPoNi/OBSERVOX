@@ -2,7 +2,7 @@
 # OBSERVOX — Production Docker Compose Deployment (Local Python Engine & API)
 # ==============================================================================
 # Public interactive demonstration website is hosted statically on GitHub Pages:
-#   https://tipoponi.github.io/multimodal-attendance-agent/
+#   https://tipoponi.github.io/OBSERVOX/
 # This Compose file runs the full local Python computer vision, audio, fusion,
 # ML, and FastAPI backend service cleanly in containers.
 # ==============================================================================

@@ -23,7 +23,7 @@ For the full threat model and detailed hardening specification, see [docs/THREAT
 
 Please **do not** open public GitHub issues for suspected security vulnerabilities.
 
-Instead, report potential issues privately via GitHub Security Advisories for `TiPoPoNi/multimodal-attendance-agent` or contact the repository maintainer directly with:
+Instead, report potential issues privately via GitHub Security Advisories for `TiPoPoNi/OBSERVOX` or contact the repository maintainer directly with:
 
 - Affected component or file path
 - Minimal reproduction steps or proof-of-concept

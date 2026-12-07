@@ -11,7 +11,7 @@ flowchart LR
     subgraph PAGES_WORKFLOW["deploy-pages.yml (GitHub Pages on main)"]
         PG_1["Run tests/test_docs_site.py"]
         PG_2["Configure & Upload docs_site Artifact"]
-        PG_3["Deploy to https://tipoponi.github.io/multimodal-attendance-agent/"]
+        PG_3["Deploy to https://tipoponi.github.io/OBSERVOX/"]
         PG_1 --> PG_2 --> PG_3
     end
 

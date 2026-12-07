@@ -1,20 +1,20 @@
-# Multimodal Attendance & Engagement Agent (`OBSERVOX v2.0.0`)
+# OBSERVOX — Multimodal Attendance & Engagement Agent (`v2.0.0`)
 
 <p align="center">
   <strong>An explainable, local-first multimodal classroom intelligence and teacher-assisted attendance platform.</strong>
 </p>
 
 <p align="center">
-  <a href="https://tipoponi.github.io/multimodal-attendance-agent/"><strong>Live Interactive GitHub Pages Web App</strong></a> ·
+  <a href="https://tipoponi.github.io/OBSERVOX/"><strong>Live Interactive GitHub Pages Web App</strong></a> ·
   <a href="docs/ARCHITECTURE.md">Architecture Diagrams</a> ·
   <a href="docs/benchmarks/BENCHMARK_RESULTS.md">Empirical Benchmarks</a> ·
   <a href="docs/PRIVACY.md">Privacy &amp; Ethics</a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/TiPoPoNi/multimodal-attendance-agent/actions/workflows/ci.yml"><img src="https://github.com/TiPoPoNi/multimodal-attendance-agent/actions/workflows/ci.yml/badge.svg" alt="CI Quality Gate"></a>
-  <a href="https://github.com/TiPoPoNi/multimodal-attendance-agent/actions/workflows/deploy-pages.yml"><img src="https://github.com/TiPoPoNi/multimodal-attendance-agent/actions/workflows/deploy-pages.yml/badge.svg" alt="Deploy GitHub Pages"></a>
-  <a href="https://github.com/TiPoPoNi/multimodal-attendance-agent/actions/workflows/security.yml"><img src="https://github.com/TiPoPoNi/multimodal-attendance-agent/actions/workflows/security.yml/badge.svg" alt="Security Audit"></a>
+  <a href="https://github.com/TiPoPoNi/OBSERVOX/actions/workflows/ci.yml"><img src="https://github.com/TiPoPoNi/OBSERVOX/actions/workflows/ci.yml/badge.svg" alt="CI Quality Gate"></a>
+  <a href="https://github.com/TiPoPoNi/OBSERVOX/actions/workflows/deploy-pages.yml"><img src="https://github.com/TiPoPoNi/OBSERVOX/actions/workflows/deploy-pages.yml/badge.svg" alt="Deploy GitHub Pages"></a>
+  <a href="https://github.com/TiPoPoNi/OBSERVOX/actions/workflows/security.yml"><img src="https://github.com/TiPoPoNi/OBSERVOX/actions/workflows/security.yml/badge.svg" alt="Security Audit"></a>
   <img src="https://img.shields.io/badge/python-3.11%2B-blue.svg" alt="Python 3.11+">
   <img src="https://img.shields.io/badge/license-MIT-green.svg" alt="MIT License">
   <img src="https://img.shields.io/badge/privacy-Zero%20Biometrics-059669.svg" alt="Zero Biometrics">
@@ -24,7 +24,7 @@
 
 ## Executive Overview
 
-**Live Public Demo (GitHub Pages):** https://tipoponi.github.io/multimodal-attendance-agent/ *(intended GitHub Pages production endpoint deployed from [`docs_site/`](docs_site/) via `.github/workflows/deploy-pages.yml`)*
+**Live Public Demo (GitHub Pages):** https://tipoponi.github.io/OBSERVOX/ *(deployed from [`docs_site/`](docs_site/) via `.github/workflows/deploy-pages.yml`)*
 
 **OBSERVOX (`Multimodal Attendance & Engagement Agent`)** combines anonymous visual presence estimation, acoustic voice-activity analysis, confidence-aware multimodal fusion, and deterministic pedagogical pacing rules into two clearly separated surfaces:
 
@@ -101,8 +101,8 @@ See all 10 Mermaid architecture, component, data-flow, ER, sequence, deployment,
 
 ```bash
 # 1. Clone the repository
-git clone https://github.com/TiPoPoNi/multimodal-attendance-agent.git
-cd multimodal-attendance-agent
+git clone https://github.com/TiPoPoNi/OBSERVOX.git
+cd OBSERVOX
 
 # 2. Create and activate a virtual environment
 python -m venv .venv
@@ -144,7 +144,7 @@ docker compose up --build
 Automated deployment is configured cleanly via [`.github/workflows/deploy-pages.yml`](.github/workflows/deploy-pages.yml):
 1. Runs `pytest tests/test_docs_site.py -v` to confirm zero broken asset links or configuration drift.
 2. Configures GitHub Pages (`actions/configure-pages@v5`) and packages `./docs_site` (`actions/upload-pages-artifact@v3`).
-3. Deploys exclusively to GitHub Pages (`actions/deploy-pages@v4`) targeting `https://tipoponi.github.io/multimodal-attendance-agent/` on pushes to `main` or manual `workflow_dispatch`.
+3. Deploys exclusively to GitHub Pages (`actions/deploy-pages@v4`) targeting `https://tipoponi.github.io/OBSERVOX/` on pushes to `main` or manual `workflow_dispatch`.
 
 Preview `docs_site/` locally:
 
@@ -182,7 +182,7 @@ Measured on Windows (`Intel64`, 12 logical cores, Python 3.11.15, synthetic dete
 ## Project Structure
 
 ```text
-multimodal-attendance-agent/
+OBSERVOX/
 ├── docs_site/                      # Standalone GitHub Pages web app (index.html, styles.css, app.js, assets, data)
 ├── src/
 │   ├── observox/                   # Python engine: api, auth, vision, audio, fusion, agent, analytics, database, privacy, services
