@@ -92,6 +92,29 @@ jobs:
           pip install -r requirements.txt
           pip install pytest-cov
 
+      - name: Verify MediaPipe & OpenCV Runtime
+        run: |
+          python - << 'EOF'
+          import importlib.util
+          import pathlib
+          import subprocess
+          try:
+              import cv2
+              import mediapipe as mp
+              print("cv2:", cv2.__version__, "mp:", mp.__version__)
+          except Exception as exc:
+              ldd_info = ""
+              spec = importlib.util.find_spec("mediapipe")
+              if spec and spec.origin:
+                  so = pathlib.Path(spec.origin).parent / "tasks" / "c" / "libmediapipe.so"
+                  if so.exists():
+                      out = subprocess.run(["ldd", str(so)], capture_output=True, text=True).stdout
+                      missing = [line.strip() for line in out.splitlines() if "not found" in line]
+                      ldd_info = f"MISSING_SO={missing}"
+              print(f"::error title=MediaPipeRuntimeError::{type(exc).__name__}: {exc} | {ldd_info}")
+              raise
+          EOF
+
       - name: Execute Full Pytest Hierarchy
         env:
           AUTH_ENABLED: "false"
@@ -114,7 +137,8 @@ jobs:
                   err = tc.find("error")
                   node = fail if fail is not None else err
                   if node is not None:
-                      msg = (node.attrib.get("message", "") + " | " + (node.text or ""))[:500].replace("\n", " ")
+                      text = (node.attrib.get("message", "") + " | " + (node.text or "")).strip().replace("\n", " ")
+                      msg = text[-650:]
                       print(f"::error title={tc.attrib.get('classname')}.{tc.attrib.get('name')}::{msg}")
           EOF
 
