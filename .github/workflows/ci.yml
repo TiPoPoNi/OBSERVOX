@@ -35,7 +35,7 @@ jobs:
 
       - name: Run Ruff Format Check
         run: |
-          ruff format --check app.py src/observox/ui/ src/observox/privacy/ tests/test_ui_app.py tests/test_privacy_controls_unit.py tests/test_scripts_smoke.py
+          ruff format --check src/observox/privacy/ tests/test_docs_site.py tests/test_privacy_controls_unit.py tests/test_scripts_smoke.py
 
   type-check:
     name: Static Type Verification (MyPy)

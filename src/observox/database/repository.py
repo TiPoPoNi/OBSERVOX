@@ -1,6 +1,6 @@
 """Centralized Database Management Facade and Repository Exports.
 
-Maintains 100% backward compatibility with all historical test suites, Streamlit components,
+Maintains 100% backward compatibility with all historical test suites, REST endpoints,
 and background services while delegating to clean modular repository instances.
 """
 

@@ -1,63 +1,33 @@
-# Final Delivery Report — `OBSERVOX v2.0.0`
+# Final Delivery Report — `OBSERVOX v2.0.0` (GitHub Pages + Local Python Core)
 
 **Repository:** `https://github.com/TiPoPoNi/multimodal-attendance-agent`  
-**Target Release:** `v2.0.0`  
-**Working Branch:** `upgrade/v2.0.0` (`main` untouched at baseline `025206b`)  
+**Target Public Website:** `https://tipoponi.github.io/multimodal-attendance-agent/`  
+**Development Branch:** `upgrade/v2.0.0` (`main` untouched at `025206b`)  
 **Verification Date:** `2026-12-07` (`Python 3.11.15`, Windows host)
 
 ---
 
-## 1. Executive Summary of Delivered Upgrades
+## 1. Delivered Changes
 
-All core architecture, database, security, UI/UX, verification, benchmarking, screenshot, and documentation upgrades planned for `v2.0.0` are implemented and verified cleanly on branch `upgrade/v2.0.0`:
+1. **Streamlit Removal & Core Preservation:**
+   - Removed `app.py`, `.streamlit/config.toml`, `src/observox/ui/`, `tests/test_ui_app.py`, `tests/test_ui_components.py`, `STREAMLIT_PORT` in `.env.example`, and `streamlit` from `requirements.txt` / `pyproject.toml` / `scripts/verify_installation.py`.
+   - Updated `Dockerfile` and `docker-compose.yml` to run the FastAPI REST service (`uvicorn observox.api.app:app --app-dir src --host 0.0.0.0 --port 8000`) with `/api/v1/health` checks.
+   - Archived the genuine historical Streamlit `v2.0.0` screenshots safely under `assets/screenshots/historical/`.
+   - Preserved all Python vision, audio, fusion, pedagogical recommendation, analytics, FastAPI backend, ML research, privacy, and SQLite/PostgreSQL migration (`v001`–`v003`) modules.
 
-1. **Critical Bug Fixes & Configuration Hardening (`app.py`, `settings.py`, `.env.example`, `.streamlit/config.toml`):**
-   - Resolved immediate startup crash caused by positional `Path` passed to `setup_logger(..., log_file=...)`.
-   - Unified environment aliases (`APP_ENV`/`OBSERVOX_ENV`, `DATABASE_PATH`/`OBSERVOX_DATABASE_PATH`, `AUTH_SECRET_KEY`/`SECRET_KEY`), added `OBSERVOX_DEMO_MODE`, `AppConfig.validate()`, and explicit Light `[theme]` defaults in `.streamlit/config.toml` to prevent OS dark-mode UI widget clashes.
-   - Resolved latent undefined type annotations (`datetime`, `Tuple`, `Any`, `List`), `WindowActivityScore` constructor drift in `assistant.py`, HTML report escaping (`html.escape`), and lazy initialization of `FaceDetectorWrapper` in Session Studio.
+2. **Interactive GitHub Pages Web Application (`docs_site/`):**
+   - Built standalone HTML/CSS/JS application (`docs_site/index.html`, `docs_site/styles.css`, `docs_site/app.js`) implementing OBSERVOX Clinical Slate Light & Night Studio Dark themes.
+   - Includes interactive Synthetic Classroom Session Simulator (Start/Pause/Finalize), SVG multimodal & constituent point attribution charts, Demo Attendance Manager with immutable `localStorage` audit corrections & CSV/JSON export, live-loaded verified Python benchmark explorer (`docs_site/data/*.json`), architecture capability matrix, and historical local UI capture lightbox (`docs_site/assets/screenshots/`).
+   - Configured automated GitHub Pages deployment via `.github/workflows/deploy-pages.yml` (`tests/test_docs_site.py` + `actions/configure-pages@v5` + `actions/upload-pages-artifact@v3` + `actions/deploy-pages@v4`).
 
-2. **Database Schema v003 & Human-in-the-Loop Governance (`src/observox/database/`):**
-   - Implemented forward-only `v003_v2_upgrades.py` adding `subject`, `is_demo`, `is_confirmed`, `confirmed_by`, `confirmed_at`, immutable `attendance_corrections` audit ledger, and `app_settings` persistence.
-   - Isolated synthetic demo data (`is_demo=1`) cleanly from private local classroom records (`is_demo=0`).
-
-3. **11-Workspace SaaS Streamlit UI & Visual Verification (`src/observox/ui/`, `assets/screenshots/`):**
-   - Delivered URL-routable workspace navigation (`?page=<slug>`, `?theme=dark|light`), Light (*Clinical Slate*) & Dark (*Night Studio*) themes, interactive Plotly timelines, teacher confirmation & roster mapping controls, and real `model_metadata.json` / `benchmark_ml_results.json` bindings in `Research & MLOps`.
-   - Captured and visually inspected **11 live `1440x900` PNGs** (`assets/screenshots/01-dashboard-overview.png` through `11-system-diagnostics.png`) plus Dark Theme and Mobile responsive previews (`assets/demo/`).
-
-4. **Honest Benchmarking & Privacy/Security Hardening:**
-   - Removed hardcoded benchmark numbers from `scripts/run_all_benchmarks.py` and re-measured genuine values across Vision (`benchmark_vision.py`), Audio (`benchmark_audio.py`), Fusion (`benchmark_fusion.py`), ML (`train.py`, `benchmark_ml.py`), and end-to-end 15m/30m/60m session scaling (`benchmark_performance.py`).
-   - Added [`SECURITY.md`](../SECURITY.md), [`docs/THREAT_MODEL.md`](THREAT_MODEL.md), updated [`docs/PRIVACY.md`](PRIVACY.md) (removing unverified compliance claims and adding minor-safety notices), hardened chunked upload cleanup (`save_uploaded_file_chunked`), and enforced `allow_network_download=False` default in `FaceDetectorWrapper`.
-
-5. **Complete Engineering & Portfolio Artifacts:**
-   - Added 10 Mermaid architecture/ER/sequence/deployment/CI specs under [`docs/architecture/`](architecture/) and updated [`docs/ARCHITECTURE.md`](ARCHITECTURE.md).
-   - Updated root [`README.md`](../README.md), [`CHANGELOG.md`](../CHANGELOG.md), `.github/ISSUE_TEMPLATE/`, `.github/pull_request_template.md`, `.github/workflows/docker.yml`, [`docs_site/index.html`](../docs_site/index.html), [`docs/TEST_REPORT.md`](TEST_REPORT.md), and [`docs/INTERVIEW_GUIDE.md`](INTERVIEW_GUIDE.md).
+3. **Verified Checks After Final Code Changes:**
+   - **Pytest + Coverage:** `191 passed` in `34.51s` (`0` failed, `0` skipped); coverage `84.90%` (`5,362 / 6,316` statements).
+   - **Ruff Lint & Format:** `ruff check src/ tests/ scripts/` passed (`0` errors); `ruff format --check` passed on updated/new modules.
+   - **Security & Secrets:** `pip-audit -r requirements.txt` reported `No known vulnerabilities found`; regex secret scan returned `ZERO secrets found`.
+   - **Live Browser Verification (`docs_site/`):** Served locally and verified in headless Chrome CDP (`assets/screenshots/web/01-pages-overview.png` .. `07-pages-mobile.png`): `0` console errors, `6/6` gallery images loaded, `390px` mobile width with `0px` horizontal overflow.
 
 ---
 
-## 2. Final Verification Results (Post-Final-Edit)
+## 2. Publication Status & Remaining Blockers
 
-All automated checks below were executed cleanly after the final code edit:
-
-| Gate | Scope | Verified Result |
-|---|---|---|
-| **`pytest tests/ -q`** | Full unit, API, DB migrations, privacy controls, script smoke, and 11-page Streamlit `AppTest` suite | **213 passed**, 0 failed, 0 skipped (`46.12s`) |
-| **`pytest --cov` (prior to UI micro-polish)** | Line coverage across `src/observox` + `src/attendance_agent` (`docs/TEST_REPORT.md`) | **84.52%** (`6,680 / 7,903` statements) |
-| **`ruff check src/ tests/ scripts/`** | Static linting & Bandit security checks | **0 errors** (`All checks passed!`) |
-| **`ruff format --check`** | v2.0 UI, privacy, entrypoint, and new test modules | **28 files formatted cleanly** |
-| **`pip-audit -r requirements.txt`** | Production dependency vulnerability scan | **No known vulnerabilities found** |
-| **`scripts/verify_installation.py`** | Python `3.11.15`, core packages, WAL SQLite (`1.13 ms` ping), MediaPipe weights | **Exit code 0** (`[SUCCESS]`) |
-
----
-
-## 3. Environment Constraints & Pending User Actions
-
-Per execution integrity policy, items requiring unavailable host binaries or user credentials were **not** simulated or claimed complete:
-
-1. **Docker Daemon Execution:** `docker` CLI was not available on this Windows host, so `Dockerfile` and `docker-compose.yml` were updated and wired into `.github/workflows/docker.yml`, but container build/runtime was not executed locally.
-2. **FFmpeg Binary:** `ffmpeg` was not installed on Windows `PATH`, so MP4-to-audio demuxing falls back cleanly; Docker/CI installs `ffmpeg`.
-3. **Interactive Antigravity `browser` Subagent:** Chrome remote debugging (`DevToolsActivePort`) was not active on the host user profile, so UI visual/DOM verification and all 13 live `1440x900` / mobile screenshots were captured directly via isolated headless Chrome CDP (`127.0.0.1:8511`) and visually inspected via `read_file`.
-4. **Remote Git Push / PR / Release / Cloud Hosting (`Mode B`):** GitHub CLI (`gh`) is not authenticated and remote pushes require explicit confirmation. Next user-approved steps:
-   - Review `git log main..upgrade/v2.0.0` locally.
-   - Push `upgrade/v2.0.0` (`git push -u origin upgrade/v2.0.0`) and open a Pull Request into `main`.
-   - Enable GitHub Pages from `docs_site/` (or deploy `app.py` on Streamlit Community Cloud with `OBSERVOX_DEMO_MODE=true`).
-   - Tag `v2.0.0` release on GitHub once PR checks pass.
+- Lookups in this environment confirmed `gh` CLI is not logged in (`You are not logged into any GitHub hosts`). Automated GitHub CLI actions (opening/merging PR, enabling GitHub Pages Actions source, setting repository About/topics, publishing release `v2.0.0`) and verifying the live deployed URL `https://tipoponi.github.io/multimodal-attendance-agent/` require user GitHub authentication and approval.

@@ -2,7 +2,7 @@
 
 OBSERVOX (**Multimodal Attendance & Engagement Agent**) is an explainable, local-first classroom intelligence and teacher-assisted attendance platform.
 
-The architecture separates UI presentation (`Streamlit`), API transport (`FastAPI`), service orchestration (`SessionService`, `ProcessingService`, `ExportService`), local perceptual analysis (`Vision`, `Audio`, `Fusion`, deterministic `RecommendationEngine`), optional research ML models (`intelligence/`, `mlops/`), and durable SQLite/PostgreSQL persistence.
+The architecture separates public static browser demonstration (`docs_site/` deployed on GitHub Pages) from the full local Python API & processing engine: API transport (`FastAPI`), service orchestration (`SessionService`, `ProcessingService`, `ExportService`), local perceptual analysis (`Vision`, `Audio`, `Fusion`, deterministic `RecommendationEngine`), optional research ML models (`intelligence/`, `mlops/`), and durable SQLite/PostgreSQL persistence.
 
 ---
 
@@ -30,9 +30,9 @@ All diagrams are maintained as standalone Mermaid sources under [`docs/architect
 ```mermaid
 flowchart TB
     subgraph ClientLayer["Presentation & API Clients"]
-        ST["Streamlit UI (app.py - 11 Workspaces)"]
+        GH["GitHub Pages Static Web App (docs_site/ — Synthetic JS Demo)"]
         CLI["Python CLI / Benchmark Scripts"]
-        API_CLIENT["HTTP REST / FastAPI Client"]
+        API_CLIENT["HTTP REST / FastAPI Client (:8000)"]
     end
 
     subgraph EdgeSecurity["Edge & Input Validation"]
@@ -60,7 +60,7 @@ flowchart TB
         FS["Local Artifacts (data/models, exports, logs)"]
     end
 
-    ST --> SEC --> SESS_SVC
+    GH -.->|Client-Side Synthetic Demo Only| API_CLIENT
     API_CLIENT --> AUTH --> FASTAPI --> SESS_SVC
     SESS_SVC --> PRIV
     PROC_SVC --> VIS --> FUS

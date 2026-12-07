@@ -3,167 +3,354 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>OBSERVOX v2.0.0 — Local-First Classroom Intelligence Platform</title>
-  <style>
-    :root {
-      --bg: #f8fafc;
-      --surface: #ffffff;
-      --text: #0f172a;
-      --muted: #475569;
-      --border: #e2e8f0;
-      --accent: #2563eb;
-      --accent-soft: #eff6ff;
-      --success: #059669;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.65;
-    }
-    .container { max-width: 1080px; margin: 0 auto; padding: 2.5rem 1.5rem 4rem; }
-    header {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 2.5rem;
-      margin-bottom: 2rem;
-    }
-    .badge {
-      display: inline-block;
-      background: var(--accent-soft);
-      color: var(--accent);
-      font-size: 0.78rem;
-      font-weight: 700;
-      padding: 0.25rem 0.65rem;
-      border-radius: 999px;
-      margin-bottom: 0.85rem;
-    }
-    h1 { font-size: 2rem; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 0.65rem; }
-    p.lead { color: var(--muted); font-size: 1.05rem; max-width: 780px; margin-bottom: 1.5rem; }
-    .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
-    .btn {
-      display: inline-block;
-      padding: 0.65rem 1.2rem;
-      border-radius: 7px;
-      font-weight: 600;
-      font-size: 0.92rem;
-      text-decoration: none;
-    }
-    .btn-primary { background: var(--accent); color: #ffffff; }
-    .btn-secondary { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 1.15rem;
-      margin-bottom: 2rem;
-    }
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 9px;
-      padding: 1.35rem;
-    }
-    .card h3 { font-size: 1rem; margin-bottom: 0.45rem; }
-    .card p { font-size: 0.9rem; color: var(--muted); }
-    .section {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 9px;
-      padding: 1.75rem;
-      margin-bottom: 1.5rem;
-    }
-    .section h2 { font-size: 1.25rem; margin-bottom: 0.85rem; }
-    .pill-row { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.65rem; }
-    .pill {
-      font-size: 0.8rem;
-      padding: 0.25rem 0.6rem;
-      border-radius: 5px;
-      background: #f1f5f9;
-      color: var(--text);
-      font-weight: 500;
-    }
-    pre {
-      background: #0f172a;
-      color: #f8fafc;
-      padding: 1rem 1.2rem;
-      border-radius: 7px;
-      overflow-x: auto;
-      font-size: 0.85rem;
-      margin-top: 0.75rem;
-    }
-    footer {
-      text-align: center;
-      color: var(--muted);
-      font-size: 0.85rem;
-      margin-top: 2.5rem;
-    }
-  </style>
+  <title>OBSERVOX v2.0.0 — Multimodal Classroom Intelligence Platform</title>
+  <meta name="description" content="Privacy-first multimodal classroom intelligence platform featuring explainable pacing rules, teacher-assisted attendance, and verified benchmarks." />
+  <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
-  <div class="container">
-    <header>
-      <span class="badge">v2.0.0 · Local-First · Explainable Classroom Intelligence</span>
-      <h1>Multimodal Attendance &amp; Engagement Agent (OBSERVOX)</h1>
-      <p class="lead">
-        Privacy-first multimodal classroom intelligence and teacher-assisted attendance platform combining
-        anonymous face presence tracking, spectral voice activity detection, confidence-aware fusion, and
-        audit-logged instructor verification.
-      </p>
-      <div class="actions">
-        <a class="btn btn-primary" href="https://github.com/TiPoPoNi/multimodal-attendance-agent">View on GitHub</a>
-        <a class="btn btn-secondary" href="https://github.com/TiPoPoNi/multimodal-attendance-agent/blob/main/README.md">Read Documentation</a>
-        <a class="btn btn-secondary" href="https://github.com/TiPoPoNi/multimodal-attendance-agent/blob/main/docs/ARCHITECTURE.md">Architecture Diagrams</a>
-      </div>
-    </header>
+  <header class="mobile-topbar">
+    <button class="btn" id="mobileMenuBtn" aria-label="Toggle navigation menu">☰ Menu</button>
+    <strong>OBSERVOX v2.0.0</strong>
+    <button class="btn" id="mobileThemeBtn" aria-label="Toggle dark or light theme">🌓</button>
+  </header>
 
-    <div class="grid">
-      <div class="card">
-        <h3>Zero Biometric Vectors</h3>
-        <p>MediaPipe BlazeFace extracts relative bounding boxes only. No 128D/512D facial embeddings or cross-session re-identification.</p>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar" aria-label="Workspace Navigation">
+      <div class="brand-mark">
+        <span style="font-size: 1.5rem;" aria-hidden="true">🎓</span>
+        <div>
+          <div class="brand-title">OBSERVOX</div>
+          <div class="brand-sub">v2.0.0 · Public Browser Sandbox</div>
+        </div>
       </div>
-      <div class="card">
-        <h3>Human-in-the-Loop Attendance</h3>
-        <p>Distinguishes automated presence estimates from confirmed teacher decisions with an immutable correction audit trail.</p>
-      </div>
-      <div class="card">
-        <h3>Confidence-Aware Fusion</h3>
-        <p>Dynamically down-weights dark, blurred, or noisy modalities across 5-second windows instead of failing on single-sensor drops.</p>
-      </div>
-      <div class="card">
-        <h3>Explainable Pedagogical Rules</h3>
-        <p>Deterministic classroom rules generate traceable pacing suggestions with exact window metrics—never opaque black boxes.</p>
-      </div>
-    </div>
 
-    <section class="section">
-      <h2>Quick Local Launch (Mode A — Private Workstation)</h2>
-      <p>Run the full Streamlit workspace and local SQLite WAL engine directly on your hardware without cloud uploads:</p>
-      <pre>git clone https://github.com/TiPoPoNi/multimodal-attendance-agent.git
+      <nav class="nav-list" id="navList">
+        <button class="nav-btn active" data-tab="overview">📊 Dashboard &amp; Simulator</button>
+        <button class="nav-btn" data-tab="analytics">🧠 Multimodal Analytics</button>
+        <button class="nav-btn" data-tab="attendance">📋 Attendance Manager</button>
+        <button class="nav-btn" data-tab="benchmarks">🔬 Verified Benchmarks</button>
+        <button class="nav-btn" data-tab="architecture">🏗️ Architecture &amp; Gallery</button>
+        <button class="nav-btn" data-tab="privacy">🔒 Privacy &amp; Python Setup</button>
+      </nav>
+
+      <div class="sidebar-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.4rem;">
+          <span style="font-weight:700;color:var(--text-muted);font-size:0.72rem;">RUNTIME SCOPE</span>
+          <span class="pill warning" id="simStatePill">SYNTHETIC DEMO</span>
+        </div>
+        <div style="color:var(--text-secondary);">
+          All browser charts, attendance edits, and timeline runs use client-side synthetic fixtures (<code>is_demo=1</code>). Local Python runs hardware sensors on your machine.
+        </div>
+      </div>
+
+      <div class="controls-row" style="margin-bottom:0;gap:0.45rem;">
+        <button class="btn primary" id="sidebarGenBtn" style="width:100%;">+ Generate Demo Session</button>
+        <button class="btn" id="themeToggleBtn" style="width:100%;">🌙 Switch Dark / Light</button>
+        <button class="btn" id="resetDemoBtn" style="width:100%;">↩️ Reset Browser Storage</button>
+      </div>
+
+      <div class="sidebar-footer">
+        <div>GitHub Pages Static Web App</div>
+        <div><a href="https://github.com/TiPoPoNi/multimodal-attendance-agent" style="color:var(--primary);text-decoration:none;font-weight:600;">TiPoPoNi/multimodal-attendance-agent</a></div>
+      </div>
+    </aside>
+
+    <main class="main-wrap">
+      <section class="hero-banner">
+        <div>
+          <h1 class="hero-title">OBSERVOX Classroom Intelligence &amp; Attendance Platform</h1>
+          <p class="hero-sub">Explainable multimodal classroom observation, teacher-confirmed attendance workflows, and verified offline benchmark artifacts.</p>
+        </div>
+        <div class="pill-group">
+          <span class="pill warning">🧪 Interactive Browser Demo (Synthetic Data)</span>
+          <span class="pill success">✓ Zero Biometrics</span>
+          <a class="btn" href="https://github.com/TiPoPoNi/multimodal-attendance-agent" target="_blank" rel="noopener">GitHub Repository</a>
+        </div>
+      </section>
+
+      <!-- TAB 1: OVERVIEW & SIMULATOR -->
+      <section class="tab-panel active" id="tab-overview">
+        <div class="notice-box warning">
+          <strong>Client-Side Simulation Scope:</strong> This public GitHub Pages dashboard runs deterministic JavaScript simulation, confidence-aware fusion equations, and browser <code>localStorage</code> persistence over synthetic classroom fixtures. Full Python OpenCV/MediaPipe camera capture, FFmpeg/librosa audio processing, FastAPI REST routes, and SQLite WAL storage execute locally via the repository.
+        </div>
+
+        <div class="kpi-grid" id="overviewKpis"></div>
+
+        <div class="card">
+          <h3>Live Synthetic Classroom Session Simulator</h3>
+          <p style="font-size:0.84rem;color:var(--text-muted);margin-bottom:0.85rem;">Configure synthetic classroom conditions and step or run a 20-window (100-second) multimodal session using OBSERVOX's confidence-aware fusion scoring (<code>0.40 visual + 0.40 audio + 0.20 motion</code>, dynamically reweighted on sensor loss).</p>
+          <div class="controls-row">
+            <div class="field">
+              <label for="simTitle">Session Title</label>
+              <input type="text" id="simTitle" value="[DEMO] CS-401 Systems Seminar" />
+            </div>
+            <div class="field">
+              <label for="simMode">Pedagogical Mode</label>
+              <select id="simMode">
+                <option value="lecture">Lecture Presentation</option>
+                <option value="interactive_seminar">Interactive Seminar</option>
+                <option value="lab_workshop">Lab Workshop</option>
+                <option value="quiet_study">Quiet Study</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="simVisual">Visual Coverage (<span id="simVisualVal">75%</span>)</label>
+              <input type="range" id="simVisual" min="0" max="100" value="75" />
+            </div>
+            <div class="field">
+              <label for="simAudio">Speech Activity (<span id="simAudioVal">55%</span>)</label>
+              <input type="range" id="simAudio" min="0" max="100" value="55" />
+            </div>
+            <div class="field">
+              <label for="simSensorState">Sensor Condition</label>
+              <select id="simSensorState">
+                <option value="optimal">Optimal Lighting &amp; Clear Mic</option>
+                <option value="noisy">Noisy Room / Low SNR (5 dB)</option>
+                <option value="no_camera">Camera Occluded / Video Missing</option>
+                <option value="no_mic">Microphone Muted / Audio Missing</option>
+              </select>
+            </div>
+          </div>
+          <div class="controls-row" style="margin-bottom:0.5rem;">
+            <button class="btn primary" id="simStartBtn">▶ Start Live Simulation</button>
+            <button class="btn" id="simPauseBtn" disabled>⏸ Pause</button>
+            <button class="btn" id="simStopBtn" disabled>⏹ Finalize &amp; Save</button>
+            <span id="simStatusText" style="font-size:0.84rem;color:var(--text-muted);">Ready — click Start Live Simulation to stream synthetic windows.</span>
+          </div>
+        </div>
+
+        <div class="panel-grid">
+          <div class="card">
+            <h3>Active / Selected Session Activity Timeline</h3>
+            <div class="chart-box" id="overviewChart"></div>
+          </div>
+          <div class="card">
+            <h3>Deterministic Pedagogical Recommendations</h3>
+            <div id="overviewRecs"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Stored Synthetic Sessions (Browser Local Persistence)</h3>
+          <div class="table-wrap" id="sessionsTableWrap"></div>
+        </div>
+      </section>
+
+      <!-- TAB 2: MULTIMODAL ANALYTICS -->
+      <section class="tab-panel" id="tab-analytics">
+        <div class="section-header">
+          <div>
+            <h2>Multimodal Signal &amp; Quality Analytics</h2>
+            <p>Inspect synchronized visual presence, acoustic speech indicators, confidence-aware fusion weights, and point attribution per 5-second window.</p>
+          </div>
+          <div class="field" style="max-width:320px;">
+            <label for="analyticsSessionSel">Select Synthetic Session</label>
+            <select id="analyticsSessionSel"></select>
+          </div>
+        </div>
+        <div class="notice-box">
+          <strong>Epistemic Boundary:</strong> Metrics show observable activity proxies only (<code>0–100</code>). Sustained quiet segments reflect listening or note-taking—never comprehension or psychological emotion.
+        </div>
+        <div class="kpi-grid" id="analyticsKpis"></div>
+        <div class="panel-grid">
+          <div class="card">
+            <h3>Synchronized Modality Signals (% per 5s Window)</h3>
+            <div class="chart-box" id="modalityChart"></div>
+          </div>
+          <div class="card">
+            <h3>Constituent Point Attribution (Vision + Audio + Motion)</h3>
+            <div class="chart-box" id="contributionChart"></div>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Export Session Reports</h3>
+          <div class="controls-row" style="margin-bottom:0;">
+            <button class="btn primary" id="exportSessionCsvBtn">📥 Download Windows CSV</button>
+            <button class="btn" id="exportSessionJsonBtn">📥 Download Full Report JSON</button>
+            <button class="btn danger" id="deleteSelectedSessionBtn">🗑️ Delete Selected Session</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: ATTENDANCE MANAGER -->
+      <section class="tab-panel" id="tab-attendance">
+        <div class="section-header">
+          <div>
+            <h2>Human-in-the-Loop Attendance Manager</h2>
+            <p>Distinguishes automated presence estimates from confirmed instructor decisions with an immutable in-browser audit correction ledger.</p>
+          </div>
+          <div class="field" style="max-width:320px;">
+            <label for="attendanceSessionSel">Session Roster</label>
+            <select id="attendanceSessionSel"></select>
+          </div>
+        </div>
+        <div class="kpi-grid" id="attendanceKpis"></div>
+        <div class="card">
+          <div class="controls-row">
+            <div class="field">
+              <label for="attSearch">Search Demo Participant / Track ID</label>
+              <input type="text" id="attSearch" placeholder="e.g. Alice, DEMO-001, #P_1..." />
+            </div>
+            <div class="field" style="max-width:240px;">
+              <label for="attFilter">Filter Status</label>
+              <select id="attFilter">
+                <option value="all">All Records</option>
+                <option value="confirmed">Teacher Confirmed</option>
+                <option value="pending">Pending Review</option>
+              </select>
+            </div>
+            <button class="btn primary" id="exportAttendanceCsvBtn">📥 Export Attendance CSV</button>
+          </div>
+          <div class="table-wrap" id="attendanceTableWrap"></div>
+        </div>
+        <div class="card">
+          <h3>Immutable Attendance Correction Audit Trail</h3>
+          <div class="table-wrap" id="correctionsTableWrap"></div>
+        </div>
+      </section>
+
+      <!-- TAB 4: VERIFIED BENCHMARKS -->
+      <section class="tab-panel" id="tab-benchmarks">
+        <div class="section-header">
+          <div>
+            <h2>Verified Python Engine Benchmark Results</h2>
+            <p>Loaded directly from repository artifacts (<code>benchmark_master_results.json</code> &amp; <code>benchmark_performance_report.json</code>) measured on Windows 11, 12 logical CPU cores, Python 3.11.15.</p>
+          </div>
+          <span class="pill info">Synthetic Deterministic Fixtures</span>
+        </div>
+        <div class="notice-box">
+          <strong>Offline Python Benchmark Disclosure:</strong> These benchmarks measure the local Python subsystems (<code>MediaPipe</code>, <code>librosa/SciPy</code>, <code>scikit-learn</code>, <code>SQLite WAL</code>). They do not execute inside GitHub Pages JavaScript.
+        </div>
+        <div class="kpi-grid" id="benchmarkKpis"></div>
+        <div class="panel-grid">
+          <div class="card">
+            <h3>Activity Classifiers (25 Sessions · 200 Held-Out Windows)</h3>
+            <div class="table-wrap" id="clfBenchTable"></div>
+          </div>
+          <div class="card">
+            <h3>Anomaly Detection &amp; Honest Baseline Tradeoffs</h3>
+            <div class="table-wrap" id="anomBenchTable"></div>
+          </div>
+        </div>
+        <div class="panel-grid">
+          <div class="card">
+            <h3>Vision Detector &amp; Acoustic VAD Benchmarks</h3>
+            <div class="table-wrap" id="vadBenchTable"></div>
+          </div>
+          <div class="card">
+            <h3>End-to-End Pipeline Scaling (15m / 30m / 60m)</h3>
+            <div class="table-wrap" id="perfBenchTable"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: ARCHITECTURE & GALLERY -->
+      <section class="tab-panel" id="tab-architecture">
+        <div class="section-header">
+          <div>
+            <h2>System Architecture &amp; Historical UI Captures</h2>
+            <p>Dual-mode design separating static GitHub Pages demonstration from full local edge AI processing, plus verified historical screenshots of the v2.0.0 local desktop UI.</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Browser Demo vs. Local Python Platform Capability Matrix</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Capability</th><th>GitHub Pages Public Web App</th><th>Local Python Engine &amp; FastAPI (Repository)</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>Multimodal Fusion &amp; Recommendation Rules</td><td>Runs in-browser JS over synthetic streams</td><td>Full Python pipeline over live &amp; recorded feeds</td></tr>
+                <tr><td>Camera Face Presence &amp; ByteTrack</td><td>Simulated spatial tracks only</td><td>Local OpenCV + offline MediaPipe BlazeFace</td></tr>
+                <tr><td>Audio VAD &amp; SNR Quality</td><td>Simulated acoustic scenarios</td><td>Local sounddevice / librosa / SciPy STFT</td></tr>
+                <tr><td>Persistence &amp; Audit Trail</td><td>Ephemeral browser <code>localStorage</code></td><td>SQLite WAL (<code>v001</code>–<code>v003</code> migrations) / PostgreSQL</td></tr>
+                <tr><td>REST API &amp; RBAC Security</td><td>Not hosted on static GitHub Pages</td><td>FastAPI (<code>/api/v1/*</code>) + PBKDF2 + HMAC Bearer Auth</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Architecture Pipeline Overview</h3>
+          <div class="chart-box">
+            <svg viewBox="0 0 920 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="OBSERVOX Pipeline Architecture Diagram">
+              <rect x="10" y="30" width="160" height="70" rx="8" fill="var(--primary-soft)" stroke="var(--primary)" stroke-width="1.5"/>
+              <text x="90" y="60" text-anchor="middle" fill="var(--text-primary)" font-size="13" font-weight="700">Local Sensors / Files</text>
+              <text x="90" y="80" text-anchor="middle" fill="var(--text-muted)" font-size="11">Consent-Gated Capture</text>
+
+              <line x1="170" y1="65" x2="210" y2="65" stroke="var(--primary)" stroke-width="2"/>
+              <rect x="210" y="30" width="180" height="70" rx="8" fill="var(--bg-muted)" stroke="var(--border-strong)" stroke-width="1.5"/>
+              <text x="300" y="58" text-anchor="middle" fill="var(--text-primary)" font-size="13" font-weight="700">Vision &amp; Audio Engines</text>
+              <text x="300" y="78" text-anchor="middle" fill="var(--text-muted)" font-size="11">BBoxes Only · Spectral VAD</text>
+
+              <line x1="390" y1="65" x2="430" y2="65" stroke="var(--primary)" stroke-width="2"/>
+              <rect x="430" y="30" width="180" height="70" rx="8" fill="var(--bg-muted)" stroke="var(--border-strong)" stroke-width="1.5"/>
+              <text x="520" y="58" text-anchor="middle" fill="var(--text-primary)" font-size="13" font-weight="700">Confidence-Aware Fusion</text>
+              <text x="520" y="78" text-anchor="middle" fill="var(--text-muted)" font-size="11">5s Aligned Windows (0-100)</text>
+
+              <line x1="610" y1="65" x2="650" y2="65" stroke="var(--primary)" stroke-width="2"/>
+              <rect x="650" y="30" width="250" height="70" rx="8" fill="var(--success-bg)" stroke="var(--success)" stroke-width="1.5"/>
+              <text x="775" y="58" text-anchor="middle" fill="var(--text-primary)" font-size="13" font-weight="700">Teacher Attendance &amp; Rules</text>
+              <text x="775" y="78" text-anchor="middle" fill="var(--text-muted)" font-size="11">SQLite WAL + Audit Corrections</text>
+
+              <rect x="210" y="130" width="690" height="58" rx="8" fill="var(--warning-bg)" stroke="var(--warning)" stroke-width="1.2"/>
+              <text x="555" y="155" text-anchor="middle" fill="var(--text-primary)" font-size="12" font-weight="700">Privacy Isolation Boundary: Zero 128D/512D Biometric Vectors · Unlinked Raw Media · Deterministic Evidence Traces</text>
+              <text x="555" y="174" text-anchor="middle" fill="var(--text-muted)" font-size="11">Standalone specs: docs/architecture/*.mmd (system, component, data-flow, ER diagram, lifecycle, sequence, CI/CD)</text>
+            </svg>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Historical Application Screenshots (Local Dashboard v2.0.0)</h3>
+          <p style="font-size:0.84rem;color:var(--text-muted);margin-bottom:0.85rem;">Captured at <code>1440x900</code> from the historical local Streamlit v2.0.0 UI before transitioning public web hosting cleanly to GitHub Pages. Click any image to enlarge.</p>
+          <div class="gallery-grid" id="galleryGrid"></div>
+        </div>
+      </section>
+
+      <!-- TAB 6: PRIVACY & PYTHON SETUP -->
+      <section class="tab-panel" id="tab-privacy">
+        <div class="section-header">
+          <div>
+            <h2>Privacy Safeguards &amp; Local Python Deployment</h2>
+            <p>Install and operate the complete OBSERVOX Python engine, FastAPI REST backend, and verification suite on private local hardware.</p>
+          </div>
+        </div>
+        <div class="panel-grid">
+          <div class="card">
+            <h3>Privacy &amp; Ethical Guarantees</h3>
+            <ul style="padding-left:1.15rem;font-size:0.87rem;line-height:1.7;color:var(--text-secondary);">
+              <li><strong>Zero Facial Embeddings:</strong> Bounding boxes <code>[x, y, w, h]</code> only; track IDs reset each session.</li>
+              <li><strong>No Voiceprints or Transcription:</strong> Evaluates acoustic energy, ZCR, SNR, and spectral centroids only.</li>
+              <li><strong>Immediate Raw Media Disposal:</strong> Uploaded media containers unlink cleanly when processing completes.</li>
+              <li><strong>Minor &amp; Institutional Disclaimer:</strong> Technical safeguards do not confer legal certification (FERPA/GDPR/COPPA); institutions remain responsible for IRB, parental consent, and signage.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Run Local Python &amp; FastAPI Service</h3>
+<pre>git clone https://github.com/TiPoPoNi/multimodal-attendance-agent.git
 cd multimodal-attendance-agent
 pip install -r requirements.txt
 python scripts/setup_models.py
-python scripts/generate_demo.py --count 2
-streamlit run app.py</pre>
-    </section>
-
-    <section class="section">
-      <h2>Platform Capabilities</h2>
-      <div class="pill-row">
-        <span class="pill">11-Workspace Streamlit UI (Light &amp; Dark Themes)</span>
-        <span class="pill">FastAPI REST Backend + RBAC</span>
-        <span class="pill">SQLite WAL + PostgreSQL Abstraction</span>
-        <span class="pill">Forward-Only Schema Migrations (v001–v003)</span>
-        <span class="pill">Air-Gapped SHA-256 Model Registry</span>
-        <span class="pill">Synthetic Demo Mode Isolation (is_demo=1)</span>
-      </div>
-    </section>
-
-    <footer>
-      Multimodal Attendance &amp; Engagement Agent (OBSERVOX v2.0.0) · MIT License ·
-      <a href="https://github.com/TiPoPoNi/multimodal-attendance-agent">GitHub Repository</a>
-    </footer>
+python scripts/verify_installation.py
+uvicorn observox.api.app:app --app-dir src --port 8000</pre>
+            <p style="font-size:0.82rem;color:var(--text-muted);margin-top:0.65rem;">API documentation becomes available at <code>http://127.0.0.1:8000/docs</code>. Container deployment via <code>docker compose up --build</code>.</p>
+          </div>
+        </div>
+      </section>
+    </main>
   </div>
+
+  <div class="modal-backdrop" id="imgModal" role="dialog" aria-modal="true" aria-label="Enlarged screenshot preview">
+    <div class="modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.6rem;">
+        <strong id="modalCaption">Screenshot Preview</strong>
+        <button class="btn" id="closeModalBtn">✕ Close</button>
+      </div>
+      <img id="modalImg" src="" alt="" />
+    </div>
+  </div>
+
+  <script src="./app.js"></script>
 </body>
 </html>

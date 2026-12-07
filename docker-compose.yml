@@ -1,50 +1,13 @@
 # ==============================================================================
-# OBSERVOX — Production Docker Compose Deployment
+# OBSERVOX — Production Docker Compose Deployment (Local Python Engine & API)
 # ==============================================================================
-# Architecture:
-#   - observox-app: Streamlit Observation & Intelligence Web Dashboard (Port 8501)
-#   - observox-api: FastAPI Enterprise REST API & Analytics Service (Port 8000)
-#
-# Deployment Modes:
-#   1. Local Deployment (OBSERVOX_DEMO_MODE=false):
-#      Full local station processing with persistent storage under ./data.
-#   2. Public Demo Mode (OBSERVOX_DEMO_MODE=true):
-#      Physical hardware sensors disabled; uses Synthetic Classroom Simulation
-#      and sandboxed demonstration sessions only.
+# Public interactive demonstration website is hosted statically on GitHub Pages:
+#   https://tipoponi.github.io/multimodal-attendance-agent/
+# This Compose file runs the full local Python computer vision, audio, fusion,
+# ML, and FastAPI backend service cleanly in containers.
 # ==============================================================================
 
 services:
-  observox-app:
-    build:
-      context: .
-      dockerfile: Dockerfile
-    container_name: observox-app
-    restart: unless-stopped
-    ports:
-      - "${STREAMLIT_PORT:-8501}:8501"
-    environment:
-      - APP_ENV=${APP_ENV:-production}
-      - LOG_LEVEL=${LOG_LEVEL:-INFO}
-      - OBSERVOX_DEMO_MODE=${OBSERVOX_DEMO_MODE:-false}
-      - DATABASE_PATH=/app/data/sessions/attendance.db
-      - MODEL_PATH=/app/data/models/blaze_face_short_range.task
-      - ML_MODELS_DIR=/app/models
-      - LOG_DIR=/app/logs
-      - EXPORTS_DIR=/app/exports
-      - AUTH_SECRET_KEY=${AUTH_SECRET_KEY:-observox-local-dev-secret-key-change-in-prod}
-    volumes:
-      - ./data:/app/data
-      - ./models:/app/models
-      - ./logs:/app/logs
-      - ./exports:/app/exports
-    healthcheck:
-      test: ["CMD-SHELL", "curl -f http://localhost:8501/_stcore/health || exit 1"]
-      interval: 30s
-      timeout: 10s
-      retries: 3
-      start_period: 20s
-    command: ["streamlit", "run", "app.py", "--server.port=8501", "--server.address=0.0.0.0"]
-
   observox-api:
     build:
       context: .
@@ -56,7 +19,9 @@ services:
     environment:
       - APP_ENV=${APP_ENV:-production}
       - LOG_LEVEL=${LOG_LEVEL:-INFO}
+      - OBSERVOX_DEMO_MODE=${OBSERVOX_DEMO_MODE:-false}
       - DATABASE_PATH=/app/data/sessions/attendance.db
+      - MODEL_PATH=/app/data/models/blaze_face_short_range.task
       - ML_MODELS_DIR=/app/models
       - LOG_DIR=/app/logs
       - EXPORTS_DIR=/app/exports
@@ -73,4 +38,4 @@ services:
       timeout: 10s
       retries: 3
       start_period: 15s
-    command: ["uvicorn", "observox.api.app:app", "--host", "0.0.0.0", "--port", "8000"]
+    command: ["uvicorn", "observox.api.app:app", "--app-dir", "src", "--host", "0.0.0.0", "--port", "8000"]

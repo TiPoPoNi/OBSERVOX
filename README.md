@@ -5,7 +5,15 @@
 </p>
 
 <p align="center">
+  <a href="https://tipoponi.github.io/multimodal-attendance-agent/"><strong>Live Interactive GitHub Pages Web App</strong></a> ·
+  <a href="docs/ARCHITECTURE.md">Architecture Diagrams</a> ·
+  <a href="docs/benchmarks/BENCHMARK_RESULTS.md">Empirical Benchmarks</a> ·
+  <a href="docs/PRIVACY.md">Privacy &amp; Ethics</a>
+</p>
+
+<p align="center">
   <a href="https://github.com/TiPoPoNi/multimodal-attendance-agent/actions/workflows/ci.yml"><img src="https://github.com/TiPoPoNi/multimodal-attendance-agent/actions/workflows/ci.yml/badge.svg" alt="CI Quality Gate"></a>
+  <a href="https://github.com/TiPoPoNi/multimodal-attendance-agent/actions/workflows/deploy-pages.yml"><img src="https://github.com/TiPoPoNi/multimodal-attendance-agent/actions/workflows/deploy-pages.yml/badge.svg" alt="Deploy GitHub Pages"></a>
   <a href="https://github.com/TiPoPoNi/multimodal-attendance-agent/actions/workflows/security.yml"><img src="https://github.com/TiPoPoNi/multimodal-attendance-agent/actions/workflows/security.yml/badge.svg" alt="Security Audit"></a>
   <img src="https://img.shields.io/badge/python-3.11%2B-blue.svg" alt="Python 3.11+">
   <img src="https://img.shields.io/badge/license-MIT-green.svg" alt="MIT License">
@@ -16,194 +24,139 @@
 
 ## Executive Overview
 
-**OBSERVOX (`Multimodal Attendance & Engagement Agent`)** assists instructors and educational researchers by combining anonymous visual presence tracking, acoustic voice-activity analysis, confidence-aware multimodal fusion, and deterministic pedagogical pacing rules into a local-first analytics workspace.
+**Live Public Demo (GitHub Pages):** https://tipoponi.github.io/multimodal-attendance-agent/ *(intended GitHub Pages production endpoint deployed from [`docs_site/`](docs_site/) via `.github/workflows/deploy-pages.yml`)*
+
+**OBSERVOX (`Multimodal Attendance & Engagement Agent`)** combines anonymous visual presence estimation, acoustic voice-activity analysis, confidence-aware multimodal fusion, and deterministic pedagogical pacing rules into two clearly separated surfaces:
+
+1. **Public GitHub Pages Web Application (`docs_site/`):** A standalone, browser-native HTML/CSS/JS interactive dashboard opening directly into synthetic session simulation, multimodal signal timelines, demo attendance confirmation & audit logs, verified offline benchmark tables, and historical local UI captures—with **zero external servers** and **zero real student data**. *(Note: Python computer vision, audio processing, ML training, and SQLite/FastAPI do not run on static GitHub Pages.)*
+2. **Local Python Engine & FastAPI Backend (`src/observox/`):** Full local edge processing with OpenCV/MediaPipe face detection, `librosa`/SciPy spectral VAD, confidence-aware fusion, SQLite WAL (`v001`–`v003` migrations) / PostgreSQL abstraction, and REST API endpoints (`uvicorn observox.api.app:app`).
 
 > **Epistemic & Ethical Scope Notice:** OBSERVOX measures **observable physical classroom signals only** (anonymous face presence intervals, spatial motion levels, acoustic RMS energy, and turn-taking dynamics). It never generates facial embeddings or voiceprints, never identifies individuals across sessions, never grades or disciplines students, and never claims to measure internal psychological engagement, emotion, or comprehension. Instructors retain full authority over final attendance confirmations.
 
 ---
 
-## Core Architectural Principles
+## Public Web Application Screenshots (`docs_site/`)
 
-1. **Zero Biometric Vectors:** Computer vision (`MediaPipe BlazeFace`) extracts relative bounding boxes `[x, y, w, h]` and detection confidences only. Transient track IDs (`#P_1`, `#P_2`) reset every session (`0` facial embeddings, `0` voiceprints).
-2. **Human-in-the-Loop Attendance Verification:** Automated computer vision observations are recorded strictly as **Observed Presence Estimates**, separate from **Teacher-Confirmed Attendance**. Manual instructor overrides are logged immutably in `attendance_corrections`.
-3. **Resilient Confidence-Aware Multimodal Fusion:** Synchronized 5-second windows dynamically reweight visual and audio evidence by per-channel signal quality (blur, low-light luminance, audio SNR dB, digital clipping), avoiding failure when one sensor drops out.
-4. **Explainable Deterministic Recommendations:** Pedagogical pacing suggestions come from transparent rule evaluators grounded in measurable window evidence (`sustained_low_activity`, `increasing_noise`, `reduced_visual_presence`, `missing_modality`, turn-taking bursts).
-5. **Strict Local vs. Demo Isolation (`is_demo`):** Synthetic demo fixtures (`is_demo=1`) used for onboarding or public sandboxes stay cleanly isolated from private classroom sessions (`is_demo=0`).
+| Dashboard & Synthetic Simulator (Light) | Dashboard (Night Studio Dark) | Multimodal Signal Analytics |
+|---|---|---|
+| [![GitHub Pages Overview](assets/screenshots/web/01-pages-overview.png)](assets/screenshots/web/01-pages-overview.png) | [![GitHub Pages Dark Mode](assets/screenshots/web/06-pages-dark-mode.png)](assets/screenshots/web/06-pages-dark-mode.png) | [![GitHub Pages Analytics](assets/screenshots/web/02-pages-analytics.png)](assets/screenshots/web/02-pages-analytics.png) |
+
+| Attendance Manager (Demo Roster) | Verified Benchmarks Explorer | Mobile Responsive (`390x844`) |
+|---|---|---|
+| [![GitHub Pages Attendance](assets/screenshots/web/03-pages-attendance.png)](assets/screenshots/web/03-pages-attendance.png) | [![GitHub Pages Benchmarks](assets/screenshots/web/04-pages-benchmarks.png)](assets/screenshots/web/04-pages-benchmarks.png) | [![GitHub Pages Mobile](assets/screenshots/web/07-pages-mobile.png)](assets/screenshots/web/07-pages-mobile.png) |
+
+<details>
+<summary><strong>Historical Local Dashboard v2.0.0 Screenshots (Pre-Streamlit Removal Archive)</strong></summary>
+
+These `1440x900` captures document the historical local Streamlit v2.0.0 interface preserved under [`assets/screenshots/historical/`](assets/screenshots/historical/) for architectural reference after transitioning public web presentation cleanly to GitHub Pages (`docs_site/`):
+
+- [`01-dashboard-overview.png`](assets/screenshots/historical/01-dashboard-overview.png) · [`02-live-session-studio.png`](assets/screenshots/historical/02-live-session-studio.png) · [`03-attendance-manager.png`](assets/screenshots/historical/03-attendance-manager.png) · [`04-multimodal-analytics.png`](assets/screenshots/historical/04-multimodal-analytics.png)
+- [`05-ai-teaching-assistant.png`](assets/screenshots/historical/05-ai-teaching-assistant.png) · [`06-session-history.png`](assets/screenshots/historical/06-session-history.png) · [`07-session-reports.png`](assets/screenshots/historical/07-session-reports.png) · [`08-research-mlops.png`](assets/screenshots/historical/08-research-mlops.png)
+- [`09-settings-configuration.png`](assets/screenshots/historical/09-settings-configuration.png) · [`10-privacy-center.png`](assets/screenshots/historical/10-privacy-center.png) · [`11-system-diagnostics.png`](assets/screenshots/historical/11-system-diagnostics.png)
+
+</details>
 
 ---
 
-## Visual Tour (Captured Live `1440x900` UI)
+## Architecture & Capabilities Comparison
 
-> All screenshots below were captured directly from the running OBSERVOX v2.0.0 Streamlit application populated with synthetic classroom fixtures (`scripts/generate_demo.py`).
-
-### Primary Workspaces
-
-| Overview Dashboard | Session Studio | Attendance Manager |
+| Capability | GitHub Pages Web App (`docs_site/`) | Local Python Engine & FastAPI (`src/observox/`) |
 |---|---|---|
-| [![Overview Dashboard](assets/screenshots/01-dashboard-overview.png)](assets/screenshots/01-dashboard-overview.png) | [![Session Studio](assets/screenshots/02-live-session-studio.png)](assets/screenshots/02-live-session-studio.png) | [![Attendance Manager](assets/screenshots/03-attendance-manager.png)](assets/screenshots/03-attendance-manager.png) |
+| **Runtime Environment** | Browser HTML/CSS/JS (static, serverless) | Local Python 3.11+ workstation or Docker container |
+| **Multimodal Fusion & Rules** | In-browser confidence-aware JS simulator | Full synchronized 5s Python engine (`Early` / `Late` / `Confidence-Aware`) |
+| **Camera Face Detection & ByteTrack** | Synthetic spatial tracks only | Local OpenCV + offline MediaPipe BlazeFace (`allow_network_download=False`) |
+| **Audio VAD & Quality Diagnostics** | Synthetic acoustic profiles | Local `sounddevice` / `librosa` / SciPy spectral VAD & SNR estimation |
+| **Persistence & Attendance Audit** | Ephemeral browser `localStorage` | SQLite WAL (`v001`–`v003` migrations) / PostgreSQL abstraction |
+| **Security & REST Endpoints** | Client-side static UI only | FastAPI (`/api/v1/*`) + PBKDF2-HMAC-SHA256 + Signed Bearer + RBAC |
 
-| Multimodal Analytics (Light) | Multimodal Analytics (Dark Theme) | AI Teaching Assistant |
-|---|---|---|
-| [![Multimodal Analytics](assets/screenshots/04-multimodal-analytics.png)](assets/screenshots/04-multimodal-analytics.png) | [![Dark Theme](assets/demo/analytics-dark-theme.png)](assets/demo/analytics-dark-theme.png) | [![AI Teaching Assistant](assets/screenshots/05-ai-teaching-assistant.png)](assets/screenshots/05-ai-teaching-assistant.png) |
-
-| Session History | Reports & Exports | Research & MLOps |
-|---|---|---|
-| [![Session History](assets/screenshots/06-session-history.png)](assets/screenshots/06-session-history.png) | [![Reports and Exports](assets/screenshots/07-session-reports.png)](assets/screenshots/07-session-reports.png) | [![Research and MLOps](assets/screenshots/08-research-mlops.png)](assets/screenshots/08-research-mlops.png) |
-
-| Settings | Privacy Center | System Diagnostics |
-|---|---|---|
-| [![Settings](assets/screenshots/09-settings-configuration.png)](assets/screenshots/09-settings-configuration.png) | [![Privacy Center](assets/screenshots/10-privacy-center.png)](assets/screenshots/10-privacy-center.png) | [![System Diagnostics](assets/screenshots/11-system-diagnostics.png)](assets/screenshots/11-system-diagnostics.png) |
-
----
-
-## System Architecture
+### System Pipeline
 
 ```mermaid
 flowchart TB
-    subgraph Presentation["Presentation & HTTP API"]
-        UI["Streamlit Dashboard (app.py - 11 Workspaces)"]
-        API["FastAPI Service (src/observox/api)"]
+    subgraph PublicWeb["Public Browser Demo (GitHub Pages: docs_site/)"]
+        GHP["Static HTML/CSS/JS Dashboard"] --> JS_SIM["Client-Side Synthetic Simulator & Charts (localStorage)"]
     end
 
-    subgraph Edge["Privacy & Input Validation"]
-        PRIV["Consent & Biometric Isolation (observox.privacy)"]
-        SEC["Magic Bytes, Byte Quotas, Path Guard (observox.utils.security)"]
-        AUTH["PBKDF2-HMAC-SHA256 + Signed Bearer + RBAC"]
+    subgraph LocalEngine["Local Python Engine & FastAPI Backend (src/observox/)"]
+        API["FastAPI Service (:8000)"] --> SVC["SessionService / ProcessingService / ExportService"]
+        SVC --> VIS["Vision: Offline MediaPipe BlazeFace + Anonymous ByteTrack"]
+        SVC --> AUD["Audio: RMS, ZCR, Spectral VAD + SNR/Clipping Diagnostics"]
+        VIS --> FUS["Synchronizer & Confidence-Aware Fusion (5s Windows)"]
+        AUD --> FUS
+        FUS --> REC["Deterministic Pedagogical Rules + Evidence Trace"]
+        FUS --> DB[("SQLite WAL / PostgreSQL Engine (v001-v003 Migrations)")]
+        REC --> DB
     end
-
-    subgraph Core["Local-First Multimodal Engine"]
-        VIS["Vision: MediaPipe BlazeFace + Anonymous ByteTrack"]
-        AUD["Audio: RMS, ZCR, Spectral VAD + SNR/Clipping Diagnostics"]
-        FUS["Synchronizer & Confidence-Aware Fusion (5s Windows)"]
-        REC["Deterministic Pedagogical Rule Engine + Evidence Trace"]
-    end
-
-    subgraph Data["Services & Storage"]
-        SVC["SessionService / ProcessingService / ExportService"]
-        DB[("SQLite WAL / PostgreSQL Engine (v001-v003 Migrations)")]
-    end
-
-    UI --> SEC --> SVC
-    API --> AUTH --> SVC
-    SVC --> PRIV
-    SVC --> VIS --> FUS --> REC --> DB
-    SVC --> AUD --> FUS
-    SVC --> DB
 ```
 
-See all 10 architecture, component, data-flow, ER, sequence, deployment, and CI/CD Mermaid specs in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) and [`docs/architecture/`](docs/architecture/).
+See all 10 Mermaid architecture, component, data-flow, ER, sequence, deployment, and CI/CD diagrams in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) and [`docs/architecture/`](docs/architecture/).
 
 ---
 
-## Key Capabilities
-
-- **11-Workspace Streamlit Platform:** URL-routable navigation (`?page=overview`, `?theme=dark|light`), persistent settings stored in `app_settings`, Light (*Clinical Slate*) & Dark (*Night Studio*) themes, interactive Plotly charts, CSV/JSON/HTML exports.
-- **Vision & Tracking (`src/observox/vision/`):** Offline-default (`allow_network_download=False`) MediaPipe face detector with adaptive CLAHE low-light normalization, blur estimation, two-stage ByteTrack IoU tracker, and disappearance-tolerant presence calculations.
-- **Acoustic Signal Engine (`src/observox/audio/`):** 16 kHz mono windowed RMS energy, zero-crossing rate, spectral centroid voice activity detection, SNR dB & clipping checks, and discussion turn-taking detection.
-- **FastAPI Backend (`src/observox/api/`):** Decoupled REST endpoints for health checks, sessions, attendance, analytics, reports, recommendations, authentication, and audit queries.
-- **Reproducible Database (`src/observox/database/`):** Forward-only schema migrations (`v001`–`v003`) supporting 14 normalized tables, parameterized queries, WAL concurrency, audit logs, and one-click retention/demo purges.
-- **Isolated MLOps Research Module (`src/observox/intelligence/`, `src/observox/mlops/`):** Synthetic dataset generators, session-level `GroupKFold` leakage-free splits, Logistic Regression / Random Forest / Gradient Boosting classifiers, anomaly detectors, file-backed `ExperimentTracker`, and SHA-256 `ModelRegistry`.
-
----
-
-## Quick Start (Local Installation — Mode A)
+## Local Python Engine Installation & Execution
 
 ### Prerequisites
 - **Python:** 3.11+ (`requirements.txt` verified on Python 3.11.15)
-- **Optional System Tools:** `ffmpeg` (only needed to extract audio streams inside uploaded `.mp4`/`.avi`/`.mov` files; synthetic simulations, `.wav` uploads, and frame tracking run without `ffmpeg`).
-
-### Step-by-Step Setup
+- **Optional System Tools:** `ffmpeg` (only required to extract audio tracks from uploaded `.mp4`/`.avi`/`.mov` files; synthetic generation, `.wav` loading, and visual tracking run without `ffmpeg`).
 
 ```bash
 # 1. Clone the repository
 git clone https://github.com/TiPoPoNi/multimodal-attendance-agent.git
 cd multimodal-attendance-agent
 
-# 2. Create and activate virtual environment
+# 2. Create and activate a virtual environment
 python -m venv .venv
 # Windows PowerShell: .venv\Scripts\Activate.ps1
 # macOS / Linux:      source .venv/bin/activate
 
-# 3. Install dependencies & configure environment
+# 3. Install Python dependencies & copy configuration template
 pip install -r requirements.txt
 cp .env.example .env
 
-# 4. Download & SHA-256 verify local MediaPipe model weights (~230 KB)
+# 4. Download & SHA-256 verify local MediaPipe weights (~230 KB)
 python scripts/setup_models.py
 
-# 5. Verify installation, database migrations, and model integrity
+# 5. Verify environment, dependencies, SQLite WAL migrations & model checksum
 python scripts/verify_installation.py
 
-# 6. Populate 3 synthetic demonstration sessions into local SQLite
+# 6. Seed 3 synthetic demo sessions into local SQLite storage
 python scripts/generate_demo.py --count 3
 
-# 7. Launch the Streamlit UI
-streamlit run app.py
-```
-
-Open `http://localhost:8501` in your browser.
-
----
-
-## Optional Services (FastAPI Backend & Docker)
-
-### Run FastAPI REST API
-
-```bash
+# 7. Launch the FastAPI backend API locally
 uvicorn observox.api.app:app --app-dir src --host 127.0.0.1 --port 8000
 ```
 
-Interactive OpenAPI docs are served at `http://127.0.0.1:8000/docs`.
+Interactive OpenAPI documentation is available at `http://127.0.0.1:8000/docs`.
 
-### Run via Docker Compose
-
-> Note: Docker Engine was not executed locally on the Windows host during build generation; container definitions are validated via `.github/workflows/docker.yml`.
+### Run via Docker Compose (Local API Service)
 
 ```bash
 cp .env.example .env
 docker compose up --build
 ```
 
----
-
-## Deployment Modes (Privacy Separation)
-
-| Feature | Mode A: Private Local / Classroom Deployment | Mode B: Public Portfolio / Demo Sandbox |
-|---|---|---|
-| **Environment Flag** | `OBSERVOX_DEMO_MODE=false` | `OBSERVOX_DEMO_MODE=true` |
-| **Live Camera & Microphone** | Enabled (consent-gated locally) | Strictly disabled in software |
-| **Uploaded MP4 / WAV Processing** | Enabled (`DELETE_RAW_MEDIA_AFTER_PROCESSING=true`) | Disabled (`assert_demo_mode_hardware_isolation`) |
-| **Synthetic Classroom Simulation** | Available (tagged `is_demo=1`) | Primary interactive exploration mode |
-| **Database Isolation** | Separates `is_demo=0` private vs `is_demo=1` demo records | Ephemeral sandbox database |
-
-A lightweight static GitHub Pages overview portal is available in [`docs_site/index.html`](docs_site/index.html).
+*(Note: Container execution was configured in `Dockerfile` and `.github/workflows/docker.yml`, and was not executed locally on the Windows host where no Docker daemon is installed.)*
 
 ---
 
-## Configuration (`.env.example`)
+## GitHub Pages Deployment (`docs_site/`)
 
-All configuration values are injected via environment variables or updated persistently via the **Settings** workspace (SQLite `app_settings`). Key variables:
+Automated deployment is configured cleanly via [`.github/workflows/deploy-pages.yml`](.github/workflows/deploy-pages.yml):
+1. Runs `pytest tests/test_docs_site.py -v` to confirm zero broken asset links or configuration drift.
+2. Configures GitHub Pages (`actions/configure-pages@v5`) and packages `./docs_site` (`actions/upload-pages-artifact@v3`).
+3. Deploys exclusively to GitHub Pages (`actions/deploy-pages@v4`) targeting `https://tipoponi.github.io/multimodal-attendance-agent/` on pushes to `main` or manual `workflow_dispatch`.
 
-- `APP_ENV` / `OBSERVOX_ENV`: `development` or `production`
-- `OBSERVOX_DEMO_MODE`: `true` disables physical hardware ingestion for hosted demos
-- `DATABASE_PATH` / `OBSERVOX_DATABASE_PATH`: SQLite path (`data/sessions/attendance.db`)
-- `OBSERVOX_ALLOW_MODEL_DOWNLOAD`: `false` enforces strict offline operation
-- `DELETE_RAW_MEDIA_AFTER_PROCESSING`: `true` immediately unlinks uploaded temporary media files
-- `AUTH_SECRET_KEY`: Signing key override for FastAPI bearer tokens (never use default in networked deployments)
+Preview `docs_site/` locally:
+
+```bash
+python -m http.server 8522 --directory docs_site
+```
 
 ---
 
-## Verified Test Coverage & Empirical Benchmarks
+## Empirical Python Engine Benchmarks (`docs/benchmarks/BENCHMARK_RESULTS.md`)
 
-### Automated Verification (`docs/TEST_REPORT.md`)
-
-- **Pytest Suite:** `213 passed`, `0` failed, `0` skipped (`78.26s`, Python 3.11.15) across unit, integration, API, database migration (`v001`–`v003`), privacy control, CLI script smoke, and full 11-workspace Streamlit `AppTest` checks.
-- **Measured Line Coverage:** **`84.52%`** overall (`6,680 / 7,903` statements across `src/observox/` & `src/attendance_agent/`), including `100.0%` on `privacy`, `95.6%` on `core`, `93.3%` on `api`, and `89.8%` on `intelligence`.
-- **Code Quality & Security Audits:** `ruff check src/ tests/ scripts/` passed (`0` errors); `pip-audit -r requirements.txt` reported `No known vulnerabilities found`.
-
-### Reproducible Subsystem Benchmarks (`docs/benchmarks/BENCHMARK_RESULTS.md`)
-
-Measured on Windows 10/11 (`Intel64`, 12 logical cores, Python 3.11.15, synthetic deterministic fixtures):
+Measured on Windows (`Intel64`, 12 logical cores, Python 3.11.15, synthetic deterministic fixtures):
 
 | Subsystem | Observed Measurement | Source |
 |---|---|---|
@@ -211,16 +164,8 @@ Measured on Windows 10/11 (`Intel64`, 12 logical cores, Python 3.11.15, syntheti
 | **Spectral VAD (5 Noise Regimes)** | `0.9612` (`Interactive`) to `0.9794` (`5 dB HVAC noise`) F1 at `~25x` real-time speed | `benchmark_master_results.json` |
 | **Confidence-Aware Fusion** | `4,758 - 6,627` 5s windows/sec; gracefully degrades confidence under blur/clipping | `benchmark_master_results.json` |
 | **ML Activity Classification (200 Test Win)** | `LogisticRegression`: `96.5%` Acc (`0.87 ms/win`); `RandomForest`: `96.5%` Acc (`39.21 ms/win`) | `benchmark_master_results.json` |
-| **ML Anomaly Detection Tradeoff** | Univariate `3-Sigma` (`F1 0.8219`, `0.60 us`) outperformed `IsolationForest` (`F1 0.7595`, `222.57 us`) on threshold fixtures | `benchmark_master_results.json` |
+| **ML Anomaly Detection Tradeoff** | Univariate `3-Sigma` (`F1 0.8219`, `0.60 us`) outperformed `IsolationForest` (`F1 0.7595`, `222.57 us`) | `benchmark_master_results.json` |
 | **60-Minute End-to-End Scaling** | `720` windows (`36,000` frames) processed in `92.17s` (`39.1x` real-time), `45.28 MB` Peak RAM | `benchmark_performance_report.json` |
-
-Run locally:
-
-```bash
-python scripts/train.py --model-type random_forest --num-sessions 25 --windows-per-session 40
-python scripts/run_all_benchmarks.py --output-json benchmark_master_results.json
-python scripts/benchmark_performance.py --output benchmark_performance_report.json
-```
 
 ---
 
@@ -228,9 +173,9 @@ python scripts/benchmark_performance.py --output benchmark_performance_report.js
 
 - **Security Policy:** [`SECURITY.md`](SECURITY.md) & [`docs/SECURITY.md`](docs/SECURITY.md)
 - **Threat Model (STRIDE / OWASP):** [`docs/THREAT_MODEL.md`](docs/THREAT_MODEL.md)
-- **Privacy Architecture & Minor-Safety Safeguards:** [`docs/PRIVACY.md`](docs/PRIVACY.md)
+- **Privacy Safeguards & Minor-Safety Limitations:** [`docs/PRIVACY.md`](docs/PRIVACY.md)
 
-> **Compliance Disclaimer:** Software controls do not substitute for institutional legal review. Deployers operating with minor/K-12 learners or regulated educational records must complete their own institutional consent, signage, DPIA, and local privacy reviews before enabling live capture.
+> **Compliance Disclaimer:** Software controls do not substitute for institutional legal review. Deployers operating with minor/K-12 learners or regulated educational records must complete their own institutional consent, signage, DPIA, and local privacy reviews before enabling live local capture.
 
 ---
 
@@ -238,32 +183,27 @@ python scripts/benchmark_performance.py --output benchmark_performance_report.js
 
 ```text
 multimodal-attendance-agent/
-├── app.py                          # Streamlit 11-workspace presentation router
-├── pyproject.toml                  # Package metadata, pytest, ruff & coverage config
-├── requirements.txt                # Pinned runtime dependencies
-├── Dockerfile / docker-compose.yml # Hardened non-root container deployment
-├── .streamlit/config.toml          # Explicit Clinical Slate Light theme & XSRF protection
-├── assets/
-│   ├── screenshots/                # 11 verified 1440x900 live UI captures
-│   └── demo/                       # Dark theme & mobile responsive captures
-├── docs/
-│   ├── architecture/               # 10 Mermaid architecture, ER, sequence & CI/CD .mmd specs
-│   ├── benchmarks/                 # Reproducible hardware/benchmark logs (BENCHMARK_RESULTS.md)
-│   ├── PRIVACY.md                  # Privacy safeguards & minor-safety limitations
-│   ├── THREAT_MODEL.md             # STRIDE & ML artifact threat model
-│   └── TEST_REPORT.md              # Automated verification & coverage summary
-├── docs_site/index.html            # Static GitHub Pages Mode B portfolio showcase
-├── scripts/                        # setup_models.py, generate_demo.py, verify_installation.py, benchmarks
+├── docs_site/                      # Standalone GitHub Pages web app (index.html, styles.css, app.js, assets, data)
 ├── src/
-│   ├── observox/                   # Core modules: api, vision, audio, fusion, agent, analytics, database, privacy, ui
+│   ├── observox/                   # Python engine: api, auth, vision, audio, fusion, agent, analytics, database, privacy, services
 │   └── attendance_agent/           # Backward-compatible v1.0.0 shims
-└── tests/                          # Unit, API, DB migration, security, UI AppTest & smoke suites
+├── scripts/                        # setup_models.py, generate_demo.py, verify_installation.py, training & benchmarks
+├── tests/                          # Unit, API, DB migration, security, privacy, CLI smoke & docs_site test suites
+├── docs/
+│   ├── architecture/               # 10 Mermaid architecture, ER, sequence & CI/CD specs (.mmd)
+│   ├── benchmarks/                 # Reproducible empirical benchmark logs (BENCHMARK_RESULTS.md)
+│   └── ...                         # PRIVACY.md, THREAT_MODEL.md, SECURITY.md, TEST_REPORT.md, INTERVIEW_GUIDE.md
+├── assets/screenshots/
+│   ├── web/                        # Live GitHub Pages web app screenshots (1440x900 & 390x844 mobile)
+│   └── historical/                 # Archived Streamlit v2.0.0 local UI screenshots
+├── Dockerfile / docker-compose.yml # Hardened non-root FastAPI container configuration
+├── .github/workflows/              # ci.yml, deploy-pages.yml, docker.yml, security.yml
+├── pyproject.toml                  # Package metadata, pytest, ruff & coverage config
+└── requirements.txt                # Runtime Python dependencies (zero Streamlit dependencies)
 ```
 
 ---
 
-## Contributing & License
+## License & Contributing
 
-- **License:** Distributed under the [MIT License](LICENSE).
-- **Bug Reports & Feature Requests:** Please open an issue using [`.github/ISSUE_TEMPLATE/`](.github/ISSUE_TEMPLATE/) and follow [`.github/pull_request_template.md`](.github/pull_request_template.md) for pull requests.
-- **Release History:** See [`CHANGELOG.md`](CHANGELOG.md).
+Distributed under the [MIT License](LICENSE). See [`.github/ISSUE_TEMPLATE/`](.github/ISSUE_TEMPLATE/), [`.github/pull_request_template.md`](.github/pull_request_template.md), and [`CHANGELOG.md`](CHANGELOG.md).

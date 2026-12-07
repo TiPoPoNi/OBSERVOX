@@ -1,7 +1,7 @@
 flowchart TB
     subgraph LocalWorkstation["Mode A: Private Local / Classroom Deployment"]
-        U_LOCAL["Instructor Browser (localhost:8501 / :8000)"]
-        APP_LOCAL["Streamlit App / FastAPI Container"]
+        U_LOCAL["REST Client / Local Admin Tooling (localhost:8000)"]
+        APP_LOCAL["FastAPI Backend Container (uvicorn observox.api.app:app)"]
         WEBCAM["Local Webcam & Microphone Devices"]
         DB_LOCAL[("Persistent Volume (/app/data/sessions/attendance.db)")]
         MOD_LOCAL["Local Model Bundle (data/models & models/)"]
@@ -11,13 +11,10 @@ flowchart TB
         APP_LOCAL --> MOD_LOCAL
     end
 
-    subgraph PublicDemo["Mode B: Hosted Public Showcase / Demo Sandbox"]
+    subgraph PublicDemo["Mode B: GitHub Pages Interactive Static Website"]
         U_PUB["Public Web Visitor (HTTPS)"]
-        ST_CLOUD["Streamlit Community Cloud (OBSERVOX_DEMO_MODE=true)"]
-        GH_PAGES["Static Showcase Portal (GitHub Pages docs_site)"]
-        SYNTH["Synthetic Classroom Fixture Generator (is_demo=1)"]
-        EPHEM[("Ephemeral Demo SQLite Storage")]
-        U_PUB --> GH_PAGES
-        U_PUB --> ST_CLOUD
-        ST_CLOUD --> SYNTH --> EPHEM
+        GH_PAGES["GitHub Pages (https://tipoponi.github.io/multimodal-attendance-agent/)"]
+        JS_SIM["Client-Side JS Synthetic Simulator & Benchmark Viewer (docs_site/)"]
+        BROWSER_STORE[("Ephemeral Browser localStorage")]
+        U_PUB --> GH_PAGES --> JS_SIM --> BROWSER_STORE
     end

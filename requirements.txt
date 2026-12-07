@@ -1,8 +1,7 @@
 # Multimodal Attendance & Engagement Agent (OBSERVOX)
 # Target Environment: Python 3.11
 
-# Presentation & User Interface
-streamlit>=1.35.0
+# Presentation & Visualization
 plotly>=5.22.0
 
 # Vision Engine & Computer Vision

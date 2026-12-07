@@ -19,13 +19,13 @@ jobs:
       - name: Build OBSERVOX container image
         run: docker build -t observox:ci-test .
 
-      - name: Verify installed packages and import health inside container
+      - name: Verify FastAPI app initialization and core imports inside container
         run: |
           docker run --rm observox:ci-test python -c "
           import os, sys
           sys.path.insert(0, '/app/src')
-          from observox.config.settings import APP_VERSION, get_config
-          from observox.database.migrations.runner import MigrationRunner
-          cfg = get_config()
-          print('OBSERVOX version:', APP_VERSION)
+          from observox.config.settings import APP_VERSION
+          from observox.api.app import create_app
+          app = create_app()
+          print('OBSERVOX API ready version:', APP_VERSION, 'routes:', len(app.routes))
           "

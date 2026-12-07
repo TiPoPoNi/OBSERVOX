@@ -53,7 +53,7 @@ def get_current_user(
         except Exception as exc:
             raise AuthenticationError(f"Invalid authentication token: {exc}") from exc
 
-    # 2. If Auth is disabled (demo/single-user Streamlit mode), return default Guest Instructor
+    # 2. If Auth is disabled (demo/single-user local mode), return default Guest Instructor
     if not cfg.auth.enabled:
         return {
             "id": "guest_instructor",

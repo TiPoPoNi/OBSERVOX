@@ -15,7 +15,7 @@ keywords = [
     "signal-processing",
     "edtech",
     "privacy-first",
-    "streamlit",
+    "fastapi",
     "mediapipe",
     "sqlite",
 ]

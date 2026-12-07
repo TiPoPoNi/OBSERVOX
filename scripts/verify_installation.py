@@ -23,7 +23,6 @@ def main() -> int:
     print(f"Platform: {platform.platform()}")
 
     required_mods = [
-        "streamlit",
         "plotly",
         "pandas",
         "numpy",

@@ -42,12 +42,12 @@ RUN mkdir -p /app/data/models /app/data/sessions /app/data/samples /app/models /
 # Switch to non-root execution
 USER 10001:10001
 
-# Expose Streamlit dashboard (8501) and FastAPI backend (8000)
-EXPOSE 8501 8000
+# Expose FastAPI backend REST API port
+EXPOSE 8000
 
 # Configure container healthcheck
 HEALTHCHECK --interval=30s --timeout=10s --start-period=15s --retries=3 \
-    CMD curl -f http://localhost:8501/_stcore/health || exit 1
+    CMD curl -f http://localhost:8000/api/v1/health || exit 1
 
-# Default execution starts the Streamlit observation interface
-CMD ["streamlit", "run", "app.py", "--server.port=8501", "--server.address=0.0.0.0"]
+# Default execution starts the FastAPI backend API service
+CMD ["uvicorn", "observox.api.app:app", "--app-dir", "src", "--host", "0.0.0.0", "--port", "8000"]
