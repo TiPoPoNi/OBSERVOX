@@ -5,9 +5,10 @@ from __future__ import annotations
 import json
 import re
 
-from observox.config.settings import PROJECT_ROOT
+from pathlib import Path
 
 
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
 DOCS_SITE_DIR = PROJECT_ROOT / "docs_site"
 
 

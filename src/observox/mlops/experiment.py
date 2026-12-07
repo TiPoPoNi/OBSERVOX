@@ -46,7 +46,7 @@ class Run:
         self.params: Dict[str, Any] = {}
         self.metrics: Dict[str, List[Dict[str, Any]]] = {}
         self.tags: Dict[str, str] = tags or {}
-        self.artifacts: List[Dict[str, str]] = []
+        self.artifacts: List[Dict[str, Any]] = []
 
         # Create directory structure
         self.artifact_dir.mkdir(parents=True, exist_ok=True)

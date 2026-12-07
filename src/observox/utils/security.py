@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-import os
+import posixpath
 import re
 from contextlib import contextmanager
 from pathlib import Path
@@ -47,11 +47,12 @@ def sanitize_filename(filename: str, max_length: int = 100) -> str:
     Raises:
         ValidationError: If the filename is empty, malformed, or reserved.
     """
-    if not filename or not isinstance(filename, str):
+    if not filename or not isinstance(filename, str) or not filename.strip():
         raise ValidationError("Filename cannot be empty.")
 
-    # Strip directory path separators to prevent path traversal (../, ..\)
-    base = os.path.basename(filename).strip()
+    # Strip both POSIX (/) and Windows (\) directory separators consistently across OSes
+    normalized = filename.replace("\\", "/")
+    base = posixpath.basename(normalized).strip()
 
     # Disallow reserved Windows device names
     name_root = Path(base).stem.upper()

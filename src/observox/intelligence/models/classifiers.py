@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import datetime
-from typing import Any, Dict, List, Union
+from typing import Any, Dict
 import numpy as np
 from sklearn.ensemble import HistGradientBoostingClassifier, RandomForestClassifier
 from sklearn.linear_model import LogisticRegression
@@ -63,7 +63,7 @@ class MultimodalActivityClassifier(BaseMultimodalModel):
                 random_state=random_state,
             )
 
-    def fit(self, X: np.ndarray, y: Union[List[str], np.ndarray]) -> "MultimodalActivityClassifier":
+    def fit(self, X: Any, y: Any = None) -> "MultimodalActivityClassifier":
         """Fit classifier on preprocessed features X and target labels y."""
         X_arr = np.asarray(X, dtype=np.float32)
         y_arr = np.asarray(y)

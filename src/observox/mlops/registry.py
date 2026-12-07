@@ -227,7 +227,7 @@ class ModelRegistry:
         """List all models or all versions of a specific model."""
         if name:
             return list(self._models.get(name, {}).values())
-        all_artifacts = []
+        all_artifacts: List[ModelArtifact] = []
         for v_dict in self._models.values():
             all_artifacts.extend(v_dict.values())
         return all_artifacts

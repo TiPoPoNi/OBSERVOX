@@ -10,7 +10,7 @@ from __future__ import annotations
 import json
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Union
+from typing import Any, Dict, List, Optional, Union, cast
 import numpy as np
 import pandas as pd
 
@@ -96,9 +96,15 @@ class MLInferenceEngine:
         try:
             if pipeline_path.exists() and classifier_path.exists():
                 self.feature_pipeline = MultimodalFeaturePipeline.load(pipeline_path)
-                self.classifier = MultimodalActivityClassifier.load(classifier_path)
+                self.classifier = cast(
+                    MultimodalActivityClassifier,
+                    MultimodalActivityClassifier.load(classifier_path),
+                )
                 if anomaly_path.exists():
-                    self.anomaly_detector = MultimodalAnomalyDetector.load(anomaly_path)
+                    self.anomaly_detector = cast(
+                        MultimodalAnomalyDetector,
+                        MultimodalAnomalyDetector.load(anomaly_path),
+                    )
                 if meta_path.exists():
                     with open(meta_path, "r", encoding="utf-8") as f:
                         self.metadata = json.load(f)

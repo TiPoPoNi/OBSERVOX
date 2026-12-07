@@ -52,5 +52,5 @@ OBSERVOX is a local-first classroom intelligence and teacher-assisted attendance
 
 ## 5. Verification Strategy
 
-- **Pytest + `AppTest` (`tests/`):** Unit, migration (`v001`–`v003`), API, security/privacy, script smoke, and full headless Streamlit `AppTest` coverage across all 11 workspaces and interactive teacher/settings workflows (`213 passed`, `84.52%` coverage).
+- **Pytest (`tests/`):** Unit, migration (`v001`–`v003`), FastAPI REST integration, security/privacy, script smoke, and GitHub Pages (`docs_site/`) validation tests (`191 passed`, `84.90%` coverage).
 - **CI/CD & Supply Chain:** Ruff linting (`0` errors), formatting checks, MyPy, `pip-audit` (`No known vulnerabilities found`), and Docker build verification workflows.
