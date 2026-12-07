@@ -1,0 +1,24 @@
+flowchart LR
+    PUSH["Git Push / Pull Request (main, master, upgrade/**)"] --> CI_STAGE1
+
+    subgraph CI_WORKFLOW["ci.yml (GitHub Actions)"]
+        CI_STAGE1["Ruff Lint & Format Check (src/, tests/, scripts/)"]
+        CI_STAGE2["Pytest Suite + Website Asset Validation"]
+        CI_STAGE3["API Health & Synthetic End-to-End Verification"]
+        CI_STAGE1 --> CI_STAGE2 --> CI_STAGE3
+    end
+
+    subgraph PAGES_WORKFLOW["deploy-pages.yml (GitHub Pages on main)"]
+        PG_1["Run tests/test_docs_site.py"]
+        PG_2["Configure & Upload docs_site Artifact"]
+        PG_3["Deploy to https://tipoponi.github.io/multimodal-attendance-agent/"]
+        PG_1 --> PG_2 --> PG_3
+    end
+
+    subgraph SEC_WORKFLOW["security.yml & docker.yml"]
+        SEC_1["pip-audit Dependency Vulnerability Scan"]
+        DOC_1["Docker FastAPI Build & Import Healthcheck"]
+    end
+
+    PUSH --> SEC_WORKFLOW
+    PUSH --> PAGES_WORKFLOW

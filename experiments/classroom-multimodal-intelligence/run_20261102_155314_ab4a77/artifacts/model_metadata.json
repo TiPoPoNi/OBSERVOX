@@ -1,0 +1,371 @@
+{
+  "model_name": "multimodal_random_forest",
+  "model_type": "random_forest",
+  "model_version": "1.0.0",
+  "feature_schema_version": "1.0.0",
+  "trained_at": "2026-11-02T15:53:14.981346+00:00",
+  "training_sessions_count": 6,
+  "training_windows_count": 120,
+  "validation_windows_count": 40,
+  "test_windows_count": 40,
+  "cross_validation_results": {
+    "logistic_regression": {
+      "model_type": "logistic_regression",
+      "cv_mean_accuracy": 0.6667,
+      "cv_std_accuracy": 0.2239,
+      "cv_mean_macro_f1": 0.4861,
+      "cv_std_macro_f1": 0.2638,
+      "fold_accuracies": [
+        0.575,
+        0.45,
+        0.975
+      ],
+      "fold_macro_f1s": [
+        0.5726,
+        0.1286,
+        0.7571
+      ]
+    },
+    "random_forest": {
+      "model_type": "random_forest",
+      "cv_mean_accuracy": 0.6917,
+      "cv_std_accuracy": 0.2183,
+      "cv_mean_macro_f1": 0.4273,
+      "cv_std_macro_f1": 0.2755,
+      "fold_accuracies": [
+        0.55,
+        0.525,
+        1.0
+      ],
+      "fold_macro_f1s": [
+        0.3395,
+        0.1424,
+        0.8
+      ]
+    },
+    "gradient_boosting": {
+      "model_type": "gradient_boosting",
+      "cv_mean_accuracy": 0.575,
+      "cv_std_accuracy": 0.1871,
+      "cv_mean_macro_f1": 0.291,
+      "cv_std_macro_f1": 0.1476,
+      "fold_accuracies": [
+        0.525,
+        0.375,
+        0.825
+      ],
+      "fold_macro_f1s": [
+        0.2851,
+        0.1132,
+        0.4746
+      ]
+    }
+  },
+  "validation_metrics": {
+    "accuracy": 0.9,
+    "macro_precision": 0.7,
+    "macro_recall": 0.8824,
+    "macro_f1": 0.7174,
+    "weighted_precision": 0.9542,
+    "weighted_recall": 0.9,
+    "weighted_f1": 0.9133,
+    "classes": [
+      "break_or_transition",
+      "empty_or_inactive",
+      "interactive_discussion",
+      "lecture_presentation",
+      "quiet_study_or_work"
+    ],
+    "per_class": {
+      "break_or_transition": {
+        "precision": 1.0,
+        "recall": 0.9118,
+        "f1": 0.9538,
+        "support": 34
+      },
+      "empty_or_inactive": {
+        "precision": 0.6667,
+        "recall": 1.0,
+        "f1": 0.8,
+        "support": 2
+      },
+      "interactive_discussion": {
+        "precision": 0.5,
+        "recall": 1.0,
+        "f1": 0.6667,
+        "support": 1
+      },
+      "lecture_presentation": {
+        "precision": 1.0,
+        "recall": 0.5,
+        "f1": 0.6667,
+        "support": 2
+      },
+      "quiet_study_or_work": {
+        "precision": 0.3333,
+        "recall": 1.0,
+        "f1": 0.5,
+        "support": 1
+      }
+    },
+    "confusion_matrix": [
+      [
+        31,
+        1,
+        0,
+        0,
+        2
+      ],
+      [
+        0,
+        2,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        1,
+        1,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        1
+      ]
+    ],
+    "confusion_matrix_normalized": [
+      [
+        0.9118,
+        0.0294,
+        0.0,
+        0.0,
+        0.0588
+      ],
+      [
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.5,
+        0.5,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "roc_auc_ovr": 0.9368,
+    "brier_score": 0.3415,
+    "expected_calibration_error": 0.3344
+  },
+  "test_metrics": {
+    "accuracy": 1.0,
+    "macro_precision": 0.6,
+    "macro_recall": 0.6,
+    "macro_f1": 0.6,
+    "weighted_precision": 1.0,
+    "weighted_recall": 1.0,
+    "weighted_f1": 1.0,
+    "classes": [
+      "break_or_transition",
+      "empty_or_inactive",
+      "interactive_discussion",
+      "lecture_presentation",
+      "quiet_study_or_work"
+    ],
+    "per_class": {
+      "break_or_transition": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 0
+      },
+      "empty_or_inactive": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 4
+      },
+      "interactive_discussion": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 2
+      },
+      "lecture_presentation": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 34
+      },
+      "quiet_study_or_work": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 0
+      }
+    },
+    "confusion_matrix": [
+      [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        4,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        2,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        34,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    ],
+    "confusion_matrix_normalized": [
+      [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "roc_auc_ovr": NaN,
+    "brier_score": 0.0106,
+    "expected_calibration_error": 0.0565
+  },
+  "feature_importances": {
+    "vis_quality_score": 0.1516,
+    "vis_face_count": 0.1,
+    "aud_vad_confidence": 0.0804,
+    "mod_vis_aud_interaction": 0.0783,
+    "vis_presence_ratio": 0.0696,
+    "vis_movement_level": 0.0693,
+    "mod_agreement": 0.0602,
+    "rolling_mean_activity_3": 0.06,
+    "vis_det_confidence": 0.0584,
+    "aud_activity_ratio": 0.0579,
+    "aud_rms_energy": 0.048,
+    "delta_vis_presence": 0.04,
+    "aud_silence_ratio": 0.0378,
+    "aud_zero_crossing_rate": 0.0292,
+    "aud_snr_db": 0.0157,
+    "has_visual": 0.0115,
+    "aud_clipping_ratio": 0.008,
+    "delta_aud_activity": 0.0075,
+    "vis_track_continuity": 0.0059,
+    "delta_movement": 0.0057,
+    "vis_frame_count": 0.005,
+    "has_audio": 0.0
+  },
+  "feature_names": [
+    "vis_presence_ratio",
+    "vis_face_count",
+    "vis_movement_level",
+    "vis_det_confidence",
+    "vis_track_continuity",
+    "vis_quality_score",
+    "vis_frame_count",
+    "aud_rms_energy",
+    "aud_zero_crossing_rate",
+    "aud_activity_ratio",
+    "aud_silence_ratio",
+    "aud_snr_db",
+    "aud_clipping_ratio",
+    "aud_vad_confidence",
+    "mod_agreement",
+    "mod_vis_aud_interaction",
+    "has_visual",
+    "has_audio",
+    "delta_vis_presence",
+    "delta_aud_activity",
+    "delta_movement",
+    "rolling_mean_activity_3"
+  ],
+  "classes": [
+    "break_or_transition",
+    "empty_or_inactive",
+    "interactive_discussion",
+    "lecture_presentation",
+    "quiet_study_or_work"
+  ],
+  "synthetic_data_disclaimer": "Model trained on synthetic classroom simulation data for development and testing. Do not present these benchmark metrics as verified real-world classroom accuracy.",
+  "epistemic_disclaimer": "Observable physical classroom activity patterns only. Does NOT infer or measure student attention, intelligence, internal cognitive states, or emotions."
+}

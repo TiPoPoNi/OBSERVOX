@@ -1,0 +1,75 @@
+name: Security & Vulnerability Audit
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  schedule:
+    # Run weekly on Monday at 02:00 UTC
+    - cron: '0 2 * * 1'
+
+jobs:
+  dependency-audit:
+    name: Dependency Vulnerability Audit (pip-audit)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install Audit Engine
+        run: |
+          python -m pip install --upgrade pip
+          pip install pip-audit
+
+      - name: Audit Dependencies Against PyPA Advisory DB
+        run: |
+          pip-audit -r requirements.txt
+
+  secret-detection:
+    name: Secret & Credential Leakage Scan
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check for Accidentally Committed Secrets
+        run: |
+          # Ensure .env is never tracked
+          if git ls-files --error-unmatch .env 2>/dev/null; then
+            echo "CRITICAL: .env file is tracked in git index!"
+            exit 1
+          fi
+          echo ".env is cleanly excluded from version control."
+
+  container-security:
+    name: Container Build & Hardening Verification
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: actions/setup-buildx-action@v3
+
+      - name: Build Docker Container
+        run: |
+          docker build -t observox:latest .
+
+      - name: Verify Non-Root User Execution
+        run: |
+          USER_ID=$(docker run --rm observox:latest id -u)
+          if [ "$USER_ID" -eq "0" ]; then
+            echo "SECURITY VIOLATION: Container executes as root (UID 0)!"
+            exit 1
+          fi
+          echo "Verified: Container executes as non-root user (UID $USER_ID)."
+

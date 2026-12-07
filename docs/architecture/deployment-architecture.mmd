@@ -1,0 +1,20 @@
+flowchart TB
+    subgraph LocalWorkstation["Mode A: Private Local / Classroom Deployment"]
+        U_LOCAL["REST Client / Local Admin Tooling (localhost:8000)"]
+        APP_LOCAL["FastAPI Backend Container (uvicorn observox.api.app:app)"]
+        WEBCAM["Local Webcam & Microphone Devices"]
+        DB_LOCAL[("Persistent Volume (/app/data/sessions/attendance.db)")]
+        MOD_LOCAL["Local Model Bundle (data/models & models/)"]
+        U_LOCAL --> APP_LOCAL
+        WEBCAM --> APP_LOCAL
+        APP_LOCAL --> DB_LOCAL
+        APP_LOCAL --> MOD_LOCAL
+    end
+
+    subgraph PublicDemo["Mode B: GitHub Pages Interactive Static Website"]
+        U_PUB["Public Web Visitor (HTTPS)"]
+        GH_PAGES["GitHub Pages (https://tipoponi.github.io/multimodal-attendance-agent/)"]
+        JS_SIM["Client-Side JS Synthetic Simulator & Benchmark Viewer (docs_site/)"]
+        BROWSER_STORE[("Ephemeral Browser localStorage")]
+        U_PUB --> GH_PAGES --> JS_SIM --> BROWSER_STORE
+    end

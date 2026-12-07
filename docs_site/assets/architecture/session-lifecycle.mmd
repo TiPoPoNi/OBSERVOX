@@ -1,0 +1,14 @@
+stateDiagram-v2
+    [*] --> Created : Create Session (is_demo=0 or 1)
+    Created --> Recording : Consent Confirmed & Start Session
+    Recording --> Paused : Pause Observation
+    Paused --> Recording : Resume Observation
+    Recording --> Completed : Stop & Finalize Session
+    Paused --> Completed : Stop & Finalize Session
+    Recording --> Interrupted : Crash / Unexpected Shutdown
+    Interrupted --> Recording : Recover Active Session
+    Interrupted --> Completed : Finalize Partial Windows
+    Completed --> Reviewed : Teacher Attendance Confirmation / Override
+    Reviewed --> Purged : Retention Expired or Manual Delete
+    Completed --> Purged : Retention Expired or Manual Delete
+    Purged --> [*]

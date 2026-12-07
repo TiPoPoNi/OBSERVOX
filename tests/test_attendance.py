@@ -8,10 +8,9 @@ from pathlib import Path
 import pytest
 
 from attendance_agent.models import AttendanceStatus
-from attendance_agent.storage.database import DatabaseManager, init_db
+from attendance_agent.storage.database import DatabaseManager
 from attendance_agent.vision.attendance import (
     PresenceAttendanceEngine,
-    SessionAttendanceSummary,
 )
 
 

@@ -1,0 +1,22 @@
+flowchart TB
+    IN["Fused Synchronized Windows + Mean Confidence + Sensor Diagnostics"] --> CHECK{"Sufficient Signal Quality & Duration?"}
+    CHECK -->|Missing Video| FALL_V["Emit Sensor Diagnostic Suggestion (Check Camera / Lighting Calibration)"]
+    CHECK -->|Low Audio SNR / Clipping| FALL_A["Emit Acoustic Quality Suggestion (Reduce Ambient Noise / Mic Gain)"]
+    CHECK -->|Valid Multimodal Stream| RULES["Deterministic Rule Evaluator (observox/agent/rules.py)"]
+
+    RULES --> R1["Long Passive Listening Streak (>3m low movement + steady speech)"]
+    RULES --> R2["High Multimodal Interaction Burst (high movement + high speech turn-taking)"]
+    RULES --> R3["Prolonged Low Activity / Extended Silence Window"]
+    RULES --> R4["Session-Type Pacing Rules (lecture vs seminar vs lab vs discussion)"]
+
+    R1 --> TRACE["Build Explainable Evidence Trace (rule_id, triggered_metrics, window_range, threshold)"]
+    R2 --> TRACE
+    R3 --> TRACE
+    R4 --> TRACE
+    FALL_V --> TRACE
+    FALL_A --> TRACE
+
+    TRACE --> OPT{"Optional LLM Explainer Configured?"}
+    OPT -->|No Default| OUT["Persist Deterministic Recommendation + Evidence to SQLite"]
+    OPT -->|Yes Env Key Set| LLM["Format Sanitized Numeric Summary (Zero PII / Zero Raw Media)"] --> OUT
+    OUT --> FB["Instructor Feedback (Useful / Not Useful) Stored in instructor_feedback"]

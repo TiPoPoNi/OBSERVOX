@@ -1,0 +1,64 @@
+{
+  "classification": {
+    "logistic_regression": {
+      "model_type": "logistic_regression",
+      "accuracy": 0.965,
+      "macro_precision": 0.9689,
+      "macro_recall": 0.9582,
+      "macro_f1": 0.9626,
+      "train_time_sec": 0.13751399999819114,
+      "inference_latency_us": 946.299999995972,
+      "fps_equivalent": 1056.7473317174856,
+      "peak_memory_mb": 0.23552799224853516
+    },
+    "random_forest": {
+      "model_type": "random_forest",
+      "accuracy": 0.965,
+      "macro_precision": 0.9732,
+      "macro_recall": 0.9571,
+      "macro_f1": 0.9642,
+      "train_time_sec": 1.51832899999863,
+      "inference_latency_us": 52491.11699999048,
+      "fps_equivalent": 19.05084245016507,
+      "peak_memory_mb": 0.38758277893066406
+    },
+    "gradient_boosting": {
+      "model_type": "gradient_boosting",
+      "accuracy": 0.96,
+      "macro_precision": 0.961,
+      "macro_recall": 0.9499,
+      "macro_f1": 0.9544,
+      "train_time_sec": 9.841550000001007,
+      "inference_latency_us": 40737.54699998972,
+      "fps_equivalent": 24.547378859121107,
+      "peak_memory_mb": 1.6969842910766602
+    }
+  },
+  "anomaly_detection": {
+    "baseline_3sigma": {
+      "name": "baseline_3sigma",
+      "accuracy": 0.89,
+      "precision": 0.5769230769230769,
+      "recall": 1.0,
+      "f1": 0.7317073170731707,
+      "fit_time_sec": 0.0002553000012994744,
+      "latency_us_per_window": 0.5289999899105169,
+      "peak_memory_mb": 0.1054840087890625
+    },
+    "improved_isolation_forest": {
+      "name": "improved_isolation_forest",
+      "accuracy": 0.86,
+      "precision": 0.5172413793103449,
+      "recall": 1.0,
+      "f1": 0.6818181818181819,
+      "fit_time_sec": 2.0533899999973073,
+      "latency_us_per_window": 342.5329999845417,
+      "peak_memory_mb": 0.478515625
+    }
+  },
+  "timestamp": "2026-12-07T10:22:25Z",
+  "hardware_environment": {
+    "platform": "win32",
+    "python_version": "3.11.15 (main, Aug  7 2026, 02:24:19) [MSC v.1944 64 bit (AMD64)]"
+  }
+}

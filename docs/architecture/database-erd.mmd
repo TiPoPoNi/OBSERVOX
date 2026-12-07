@@ -1,0 +1,178 @@
+erDiagram
+    sessions ||--o{ participants : "contains"
+    sessions ||--o{ attendance_records : "tracks"
+    sessions ||--o{ attendance_corrections : "audits"
+    sessions ||--o{ tracking_events : "records"
+    sessions ||--o{ audio_metrics : "records"
+    sessions ||--o{ fusion_scores : "aggregates"
+    sessions ||--o{ recommendations : "generates"
+    sessions ||--o{ instructor_feedback : "receives"
+    participants ||--o{ attendance_records : "maps_to"
+    recommendations ||--o{ instructor_feedback : "evaluated_by"
+
+    sessions {
+        TEXT id PK
+        TEXT title
+        TEXT subject
+        INTEGER is_demo
+        TEXT session_type
+        TEXT status
+        REAL duration_seconds
+        TEXT start_time
+        TEXT end_time
+        TEXT owner_id
+        TEXT settings_json
+        TEXT created_at
+        TEXT updated_at
+    }
+
+    participants {
+        INTEGER id PK
+        TEXT session_id FK
+        INTEGER track_id
+        TEXT roster_name
+        TEXT student_id
+        TEXT notes
+        TEXT created_at
+    }
+
+    attendance_records {
+        INTEGER id PK
+        TEXT session_id FK
+        INTEGER participant_id FK
+        INTEGER track_id
+        TEXT status
+        REAL first_seen
+        REAL last_seen
+        REAL presence_duration_seconds
+        REAL presence_percentage
+        INTEGER detection_intervals
+        INTEGER is_confirmed
+        TEXT confirmed_by
+        TEXT confirmed_at
+        TEXT created_at
+        TEXT updated_at
+    }
+
+    attendance_corrections {
+        TEXT id PK
+        TEXT session_id FK
+        INTEGER track_id
+        TEXT previous_status
+        TEXT new_status
+        TEXT reason
+        TEXT corrected_by
+        TEXT created_at
+    }
+
+    tracking_events {
+        INTEGER id PK
+        TEXT session_id FK
+        INTEGER track_id
+        REAL timestamp
+        REAL bbox_x
+        REAL bbox_y
+        REAL bbox_w
+        REAL bbox_h
+        REAL confidence
+        TEXT status
+    }
+
+    audio_metrics {
+        INTEGER id PK
+        TEXT session_id FK
+        REAL timestamp
+        REAL window_start
+        REAL window_end
+        REAL rms_energy
+        REAL zero_crossing_rate
+        INTEGER activity_detected
+        TEXT noise_level
+    }
+
+    fusion_scores {
+        INTEGER id PK
+        TEXT session_id FK
+        REAL window_start
+        REAL window_end
+        REAL visual_presence
+        REAL audio_activity
+        REAL movement_level
+        REAL activity_score
+        REAL confidence
+        TEXT label
+    }
+
+    recommendations {
+        TEXT id PK
+        TEXT session_id FK
+        REAL timestamp
+        TEXT condition
+        TEXT explanation
+        TEXT suggestion
+        TEXT confidence
+        TEXT rule_source
+        TEXT priority
+        TEXT supporting_metrics
+    }
+
+    instructor_feedback {
+        TEXT id PK
+        TEXT recommendation_id FK
+        TEXT session_id FK
+        TEXT user_id
+        TEXT action
+        INTEGER rating
+        TEXT comment
+        TEXT rule_name
+        TEXT created_at
+    }
+
+    users {
+        TEXT id PK
+        TEXT username
+        TEXT email
+        TEXT password_hash
+        TEXT full_name
+        TEXT role
+        INTEGER is_active
+        TEXT created_at
+        TEXT updated_at
+    }
+
+    audit_events {
+        TEXT id PK
+        TEXT timestamp
+        TEXT actor_id
+        TEXT event_type
+        TEXT entity_type
+        TEXT entity_id
+        TEXT action
+        TEXT details
+        TEXT ip_address
+        TEXT status
+    }
+
+    model_metadata {
+        TEXT id PK
+        TEXT model_name
+        TEXT model_type
+        TEXT version
+        TEXT hyperparameters
+        TEXT metrics
+        TEXT artifact_path
+        INTEGER is_active
+        TEXT created_at
+    }
+
+    app_settings {
+        TEXT key PK
+        TEXT value_json
+        TEXT updated_at
+    }
+
+    schema_migrations {
+        INTEGER version PK
+        TEXT name
+        TEXT applied_at
+    }

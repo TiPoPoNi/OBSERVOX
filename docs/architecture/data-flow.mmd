@@ -1,0 +1,23 @@
+flowchart LR
+    SRC_CAM["Live Camera / Uploaded MP4"] --> GATE["Consent & Security Validation (Magic Bytes, Size Cap)"]
+    SRC_MIC["Microphone / Uploaded WAV"] --> GATE
+    SRC_SYN["Synthetic Demo Generator (is_demo=1)"] --> DB_STORE[("SQLite Database (WAL Mode)")]
+
+    GATE -->|Frames| DET["FaceDetectorWrapper (Bounding Boxes Only, No Embeddings)"]
+    DET -->|Raw Detections| TRK["AnonymousFaceTracker (Transient #P_1, #P_2)"]
+    GATE -->|16kHz PCM| AUD["AudioAnalyzer (5s Windows: RMS, ZCR, Spectral VAD, SNR)"]
+
+    TRK --> SYNC["MultimodalSynchronizer (5s Aligned Time Windows)"]
+    AUD --> SYNC
+
+    SYNC --> FUS["MultimodalFusionEngine (Early / Late / Confidence-Aware)"]
+    FUS --> ENG["TeachingRecommendationEngine (Deterministic Rules + Trace)"]
+    TRK --> ATT["PresenceAttendanceEngine (Estimate Pending Review)"]
+
+    FUS --> DB_STORE
+    ENG --> DB_STORE
+    ATT --> DB_STORE
+
+    GATE -->|DELETE_RAW_MEDIA_AFTER_PROCESSING=true| PURGE["Unlink Temp Video & Audio Files"]
+    DB_STORE --> HITL["Instructor Confirmation & Corrections Log"]
+    DB_STORE --> OUT["Analytics Dashboards & Exports (CSV, JSON, Escaped HTML)"]

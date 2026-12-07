@@ -15,6 +15,7 @@ and persists them into the SQLite database.
 from __future__ import annotations
 
 import sys
+from datetime import datetime, timezone
 from pathlib import Path
 
 # Add project root to sys.path
@@ -66,7 +67,7 @@ def run_demo() -> None:
     init_db(cfg.storage.database_path)
     db = DatabaseManager(cfg.storage.database_path)
 
-    session_id = "demo-pedagogical-session-001"
+    session_id = f"demo-pedagogical-{datetime.now(timezone.utc).strftime('%Y%m%d-%H%M%S')}"
     db.create_session(session_id, "Pedagogical Agent Demonstration")
 
     agent_cfg = AgentConfig(

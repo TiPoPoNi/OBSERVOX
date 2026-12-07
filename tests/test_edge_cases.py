@@ -11,16 +11,13 @@ Validates application resilience against:
 """
 
 from pathlib import Path
-import tempfile
 import numpy as np
 import pytest
 
 from attendance_agent.audio.analyzer import AudioAnalyzer
 from attendance_agent.audio.capture import AudioSourceLoader
-from attendance_agent.config import AppConfig, get_config
 from attendance_agent.fusion.scoring import MultimodalFusionEngine
 from attendance_agent.fusion.synchronizer import SynchronizedWindow
-from attendance_agent.models import AttendanceStatus, SessionStatus
 from attendance_agent.storage.database import DatabaseManager, init_db
 from attendance_agent.vision.attendance import PresenceAttendanceEngine
 from attendance_agent.vision.capture import VideoSource
@@ -130,8 +127,8 @@ def test_corrupt_audio_file(tmp_path: Path) -> None:
     corrupt_file = tmp_path / "corrupt.wav"
     corrupt_file.write_bytes(b"INVALID_WAV_BYTES_DATA_STREAM")
 
-    with pytest.raises((ValueError, RuntimeError, Exception)):
-        AudioSourceLoader.load_audio(corrupt_file, target_sample_rate=16000)
+    with pytest.raises((ValueError, RuntimeError)):
+        AudioSourceLoader.load_audio(corrupt_file, target_sr=16000)
 
 
 def test_silent_audio_signal() -> None:

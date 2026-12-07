@@ -1,10 +1,7 @@
-"""Local SQLite storage module for attendance, tracking, and metrics."""
+"""Storage and database access package."""
 
-from attendance_agent.storage.database import (
-    DatabaseManager,
-    get_connection,
-    init_db,
-)
+from observox.database.connection import get_connection
+from observox.database.models import init_db
+from observox.database.repository import DatabaseManager
 
-__all__ = ["DatabaseManager", "get_connection", "init_db"]
-
+__all__ = ["get_connection", "init_db", "DatabaseManager"]

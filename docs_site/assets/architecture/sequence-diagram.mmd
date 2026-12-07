@@ -1,0 +1,26 @@
+sequenceDiagram
+    actor Teacher
+    participant UI as Streamlit UI
+    participant Priv as Privacy Controls
+    participant Vision as Vision & Tracker
+    participant Audio as Audio & VAD
+    participant Fusion as Fusion & Rules
+    participant DB as SQLite Repository
+
+    Teacher->>UI: Configure title, subject, mode & check Consent Box
+    UI->>Priv: enforce_sensor_consent(consent=True)
+    Priv-->>UI: Allowed
+    UI->>DB: start_session(title, subject, session_type, is_demo=False)
+    loop Every 5-Second Window
+        UI->>Vision: detect_faces + update(dets) [No Biometrics]
+        Vision-->>UI: Anonymous Track IDs & Presence Metrics
+        UI->>Audio: analyze_audio_signal [RMS, ZCR, Spectral VAD]
+        Audio-->>UI: Audio Activity & SNR Quality Metrics
+    end
+    Teacher->>UI: Stop & Finalize Session
+    UI->>Fusion: synchronize_streams + score_session
+    Fusion-->>UI: WindowActivityScores + Explainable Recommendations
+    UI->>DB: Save attendance_records, feature_windows, fusion_scores, recommendations
+    Teacher->>UI: Review Attendance Manager -> Confirm/Correct Status
+    UI->>DB: confirm_or_correct_attendance(reason, corrected_by)
+    DB-->>UI: Log appended to attendance_corrections

@@ -1,0 +1,41 @@
+# ==============================================================================
+# OBSERVOX — Production Docker Compose Deployment (Local Python Engine & API)
+# ==============================================================================
+# Public interactive demonstration website is hosted statically on GitHub Pages:
+#   https://tipoponi.github.io/multimodal-attendance-agent/
+# This Compose file runs the full local Python computer vision, audio, fusion,
+# ML, and FastAPI backend service cleanly in containers.
+# ==============================================================================
+
+services:
+  observox-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: observox-api
+    restart: unless-stopped
+    ports:
+      - "${API_PORT:-8000}:8000"
+    environment:
+      - APP_ENV=${APP_ENV:-production}
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+      - OBSERVOX_DEMO_MODE=${OBSERVOX_DEMO_MODE:-false}
+      - DATABASE_PATH=/app/data/sessions/attendance.db
+      - MODEL_PATH=/app/data/models/blaze_face_short_range.task
+      - ML_MODELS_DIR=/app/models
+      - LOG_DIR=/app/logs
+      - EXPORTS_DIR=/app/exports
+      - AUTH_SECRET_KEY=${AUTH_SECRET_KEY:-observox-local-dev-secret-key-change-in-prod}
+      - PYTHONPATH=/app/src
+    volumes:
+      - ./data:/app/data
+      - ./models:/app/models
+      - ./logs:/app/logs
+      - ./exports:/app/exports
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8000/api/v1/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 15s
+    command: ["uvicorn", "observox.api.app:app", "--app-dir", "src", "--host", "0.0.0.0", "--port", "8000"]

@@ -1,8 +1,4 @@
-"""Pedagogical recommendation agent and teaching suggestions.
-
-Exports the rule-based recommendation engine, individual transparent rules,
-and priority rankings for decision-support in the classroom.
-"""
+"""Pedagogical recommendation agent and teaching suggestions."""
 
 from attendance_agent.agent.recommendations import (
     PRIORITY_RANK,

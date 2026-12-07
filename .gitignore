@@ -19,6 +19,12 @@ htmlcov/
 .env.local
 
 # Database and Session Data
+*.db
+*.sqlite
+*.sqlite3
+logs/
+exports/
+temp/
 data/sessions/*.db
 data/sessions/*.sqlite
 data/sessions/*.sqlite3
