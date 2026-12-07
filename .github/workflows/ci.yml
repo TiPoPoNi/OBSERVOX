@@ -84,7 +84,10 @@ jobs:
             libgles2 \
             libglib2.0-0 \
             libgomp1 \
-            portaudio19-dev
+            portaudio19-dev \
+            pulseaudio \
+            alsa-utils
+          pulseaudio --start --exit-idle-time=-1 || true
 
       - name: Install Python Dependencies
         run: |
