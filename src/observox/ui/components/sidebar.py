@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from contextlib import suppress
 import sys
 import time
 from typing import Dict, List, Tuple
@@ -38,12 +39,16 @@ def render_sidebar(db: DatabaseManager, config: AppConfig | None = None) -> str:
         str: Active workspace slug selected by the user.
     """
     cfg = config or get_config()
-    t = get_theme_tokens()
 
-    # Initialize active navigation slug from query params on initial load
+    # Initialize active navigation slug and theme from query params BEFORE loading theme tokens
     if "active_nav" not in st.session_state:
         qp_page = st.query_params.get("page", "overview")
         st.session_state["active_nav"] = qp_page if qp_page in NAV_SLUGS else "overview"
+    if "ui_theme" not in st.session_state:
+        qp_theme = st.query_params.get("theme", "light")
+        st.session_state["ui_theme"] = qp_theme if qp_theme in ("light", "dark") else "light"
+
+    t = get_theme_tokens()
 
     with st.sidebar:
         st.markdown(
@@ -67,10 +72,8 @@ def render_sidebar(db: DatabaseManager, config: AppConfig | None = None) -> str:
         )
         if selected_slug != st.session_state.get("active_nav"):
             st.session_state["active_nav"] = selected_slug
-            try:
+            with suppress(Exception):
                 st.query_params["page"] = selected_slug
-            except Exception:
-                pass
 
         st.divider()
 
@@ -86,7 +89,9 @@ def render_sidebar(db: DatabaseManager, config: AppConfig | None = None) -> str:
             else:
                 elapsed = int(accum)
             mins, secs = divmod(elapsed, 60)
-            badge_html = render_status_badge("PAUSED" if is_paused else "RECORDING", "warning" if is_paused else "danger")
+            badge_html = render_status_badge(
+                "PAUSED" if is_paused else "RECORDING", "warning" if is_paused else "danger"
+            )
             st.markdown(
                 f"""
                 <div style="background-color: #fef2f2; border: 1px solid #fecaca; border-radius: 6px; padding: 0.7rem; margin-bottom: 0.7rem;">
@@ -101,12 +106,14 @@ def render_sidebar(db: DatabaseManager, config: AppConfig | None = None) -> str:
                 unsafe_allow_html=True,
             )
         else:
-            mode_badge = render_status_badge("DEMO MODE" if cfg.demo_mode else "STANDBY", "warning" if cfg.demo_mode else "neutral")
+            mode_badge = render_status_badge(
+                "DEMO MODE" if cfg.demo_mode else "STANDBY", "warning" if cfg.demo_mode else "neutral"
+            )
             st.markdown(
                 f"""
-                <div style="background-color: {t['bg_card']}; border: 1px solid {t['border_subtle']}; border-radius: 6px; padding: 0.6rem 0.7rem; margin-bottom: 0.7rem;">
+                <div style="background-color: {t["bg_card"]}; border: 1px solid {t["border_subtle"]}; border-radius: 6px; padding: 0.6rem 0.7rem; margin-bottom: 0.7rem;">
                     <div style="display: flex; justify-content: space-between; align-items: center;">
-                        <span style="font-size: 0.72rem; font-weight: 600; color: {t['text_muted']};">SYSTEM STATE</span>
+                        <span style="font-size: 0.72rem; font-weight: 600; color: {t["text_muted"]};">SYSTEM STATE</span>
                         {mode_badge}
                     </div>
                 </div>
@@ -115,7 +122,9 @@ def render_sidebar(db: DatabaseManager, config: AppConfig | None = None) -> str:
             )
 
         # Quick Synthetic Demo Action
-        if st.button("🚀 Load Synthetic Demo", use_container_width=True, type="primary", key="sidebar_demo_btn"):
+        if st.button(
+            "🚀 Load Synthetic Demo", use_container_width=True, type="primary", key="sidebar_demo_btn"
+        ):
             with st.spinner("Generating synthetic demo session..."):
                 demo_id = generate_synthetic_demo_session(db)
                 st.session_state["selected_session_id"] = demo_id

@@ -10,7 +10,7 @@ measures of internal cognitive, emotional, comprehension, or motivational states
 from __future__ import annotations
 
 import abc
-from typing import Any, Dict, List, Optional, Set, Tuple
+from typing import Dict, List, Optional, Set, Tuple
 import numpy as np
 
 from observox.config.logging_config import get_logger
@@ -23,7 +23,6 @@ from observox.fusion.confidence_fusion import (
     classify_activity_label,
     compute_dynamic_modality_weights,
     compute_modality_agreement,
-    rebalance_modality_weights,
 )
 
 logger = get_logger("observox.fusion.scoring")

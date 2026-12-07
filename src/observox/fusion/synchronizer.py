@@ -7,9 +7,8 @@ clock drift, late-arriving packets, and missing modalities.
 
 from __future__ import annotations
 
-import collections
 import math
-from typing import Any, Deque, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 import numpy as np
 
 from observox.config.logging_config import get_logger

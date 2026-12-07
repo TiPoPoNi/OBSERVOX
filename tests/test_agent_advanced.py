@@ -12,18 +12,14 @@ Validates:
 
 from __future__ import annotations
 
-import pytest
 
 from observox.agent.context_manager import RecommendationContextManager
 from observox.agent.evaluation import AgentEvaluationReport, RecommendationAgentEvaluator
 from observox.agent.feedback import AdaptiveFeedbackManager, RecommendationFeedback
 from observox.agent.llm_explainer import LLMRecommendationExplainer
-from observox.agent.recommendation_engine import TeachingRecommendationEngine
 from observox.agent.rules import (
     PoorCameraVisibilityRule,
-    ProlongedSilenceRule,
     SuddenActivityShiftRule,
-    SustainedLowActivityRule,
 )
 from observox.core.schemas.fusion import WindowActivityScore
 from observox.core.schemas.recommendation import Recommendation

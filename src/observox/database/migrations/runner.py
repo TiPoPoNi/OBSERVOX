@@ -6,11 +6,9 @@ both SQLite and future SQL dialects without external dependencies like Alembic.
 
 from __future__ import annotations
 
-import importlib
 import sqlite3
-from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List
 
 from observox.config.logging_config import get_logger
 from observox.database.connection import DatabaseEngine, SQLiteEngine, get_current_iso_timestamp

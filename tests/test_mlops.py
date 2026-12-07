@@ -7,13 +7,12 @@ Validates:
 """
 
 import hashlib
-import json
 from pathlib import Path
 import pytest
 
 from observox.mlops.experiment import ExperimentTracker, RunStatus
 from observox.mlops.registry import ModelRegistry, ModelStage
-from observox.mlops.mlflow_adapter import MLflowAdapter, is_mlflow_available
+from observox.mlops.mlflow_adapter import MLflowAdapter
 
 
 @pytest.fixture
@@ -124,7 +123,7 @@ def test_model_registry_lifecycle_and_integrity(temp_reg_dir: Path) -> None:
 def test_mlflow_adapter_fallback(temp_exp_dir: Path) -> None:
     """Validate MLflowAdapter fallback gracefully operates in local native mode."""
     adapter = MLflowAdapter(experiment_name="fallback-test", local_tracker=ExperimentTracker(base_dir=temp_exp_dir))
-    
+
     # Starting a run should succeed regardless of whether mlflow is installed
     run = adapter.start_run(run_name="fallback-run", tags={"environment": "ci"})
     assert run is not None

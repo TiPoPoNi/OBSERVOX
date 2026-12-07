@@ -6,11 +6,11 @@ Explicitly avoids individual attention tracking or emotional classification.
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
-from typing import Any, Dict, List, Optional, Tuple
+from dataclasses import dataclass
+from typing import Any, Dict, List, Tuple
 import numpy as np
 
-from observox.core.schemas.vision import FaceBoundingBox, TrackedParticipant
+from observox.core.schemas.vision import TrackedParticipant
 
 
 @dataclass

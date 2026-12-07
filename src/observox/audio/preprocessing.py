@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Optional, Tuple, Union
+from typing import Tuple, Union
 import numpy as np
 from scipy import signal as scipy_signal
 

@@ -11,7 +11,6 @@ import datetime
 import enum
 import hashlib
 import json
-import os
 import shutil
 import uuid
 from pathlib import Path
@@ -68,7 +67,7 @@ class Run:
         """Log a numerical metric with timestamp and optional step count."""
         if key not in self.metrics:
             self.metrics[key] = []
-        
+
         entry = {
             "value": float(value),
             "step": step if step is not None else len(self.metrics[key]),

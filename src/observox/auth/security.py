@@ -12,7 +12,7 @@ import hmac
 import json
 import os
 import time
-from typing import Any, Dict, Optional
+from typing import Any, Dict
 
 ITERATIONS = 100_000
 

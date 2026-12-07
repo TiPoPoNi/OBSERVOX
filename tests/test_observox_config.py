@@ -5,11 +5,6 @@ import pytest
 from observox.config.settings import (
     AppConfig,
     StorageConfig,
-    VisionConfig,
-    AudioConfig,
-    AttendanceConfig,
-    FusionConfig,
-    AgentConfig,
     get_config,
 )
 

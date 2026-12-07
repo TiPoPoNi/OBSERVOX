@@ -4,7 +4,6 @@ from __future__ import annotations
 
 from pathlib import Path
 import sqlite3
-import pytest
 
 from observox.database.connection import get_connection
 from observox.database.migrations.runner import MigrationRunner

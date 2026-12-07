@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from typing import Any, Callable, Dict, List, Optional
-from fastapi import Depends, Header, HTTPException, Request, status
+from fastapi import Depends, Request
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
 from observox.auth.rbac import UserRole, has_any_role
@@ -51,7 +51,7 @@ def get_current_user(
                 raise AuthenticationError("User account inactive or does not exist.")
             return user
         except Exception as exc:
-            raise AuthenticationError(f"Invalid authentication token: {exc}")
+            raise AuthenticationError(f"Invalid authentication token: {exc}") from exc
 
     # 2. If Auth is disabled (demo/single-user Streamlit mode), return default Guest Instructor
     if not cfg.auth.enabled:

@@ -4,7 +4,6 @@ from __future__ import annotations
 
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
-import numpy as np
 
 from observox.agent.recommendation_engine import TeachingRecommendationEngine
 from observox.audio.analyzer import AudioAnalyzer
@@ -13,13 +12,10 @@ from observox.config.logging_config import get_logger
 from observox.config.settings import AppConfig, get_config
 from observox.core.schemas.fusion import SessionActivityReport, SynchronizedWindow
 from observox.core.schemas.recommendation import Recommendation
-from observox.core.schemas.vision import TrackingFrameResult
 from observox.database.repository import DatabaseManager
 from observox.fusion.feature_fusion import MultimodalFusionEngine
 from observox.fusion.synchronizer import MultimodalSynchronizer
-from observox.vision.detector import FaceDetectorWrapper
 from observox.vision.presence import PresenceAttendanceEngine
-from observox.vision.tracker import AnonymousFaceTracker
 
 logger = get_logger("observox.services.processing")
 

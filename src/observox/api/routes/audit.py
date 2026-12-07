@@ -2,10 +2,10 @@
 
 from __future__ import annotations
 
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, Optional
 from fastapi import APIRouter, Depends, Query, Request
 
-from observox.api.dependencies import get_current_user, get_db, require_roles
+from observox.api.dependencies import get_db, require_roles
 from observox.api.schemas.common import APIResponse, PaginatedResponse
 from observox.database.repository import DatabaseManager
 

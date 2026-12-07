@@ -13,7 +13,6 @@ Validates:
 
 from __future__ import annotations
 
-import io
 import logging
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -21,7 +20,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from observox.api.app import create_app
-from observox.config.logging_config import SecretRedactingFormatter, setup_logger
+from observox.config.logging_config import SecretRedactingFormatter
 from observox.core.exceptions import ValidationError
 from observox.database.connection import get_connection
 from observox.database.repository import DatabaseManager

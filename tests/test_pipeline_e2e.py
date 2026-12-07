@@ -8,19 +8,14 @@ relational persistence, and export artifact generation.
 
 from __future__ import annotations
 
-import json
 from typing import List
 from pathlib import Path
 import numpy as np
-import pandas as pd
 import pytest
 
 from observox.agent.recommendation_engine import TeachingRecommendationEngine
 from observox.audio.analyzer import AudioAnalyzer
-from observox.config.settings import get_config
-from observox.core.schemas.attendance import AttendanceStatus
-from observox.core.schemas.fusion import SynchronizedWindow, WindowActivityScore
-from observox.core.schemas.session import SessionStatus
+from observox.core.schemas.fusion import WindowActivityScore
 from observox.core.schemas.vision import FaceBoundingBox, RawDetection
 from observox.database.migrations.runner import MigrationRunner
 from observox.database.repository import DatabaseManager

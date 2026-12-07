@@ -8,7 +8,7 @@ and avoid unfounded assumptions regarding student cognitive or emotional states.
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
-from typing import Any, Dict, List, Optional
+from typing import Any, List, Optional
 
 from observox.core.schemas.fusion import WindowActivityScore
 from observox.core.schemas.recommendation import Recommendation

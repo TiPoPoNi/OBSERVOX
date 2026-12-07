@@ -2,7 +2,6 @@
 
 from pathlib import Path
 from typing import List, Optional
-import pytest
 
 from attendance_agent.agent.recommendations import (
     HighInteractionPeriodRule,

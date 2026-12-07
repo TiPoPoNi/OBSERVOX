@@ -8,9 +8,8 @@ from __future__ import annotations
 
 import collections
 import datetime
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List
 import numpy as np
-import pandas as pd
 
 from observox.config.logging_config import get_logger
 

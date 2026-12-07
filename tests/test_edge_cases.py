@@ -11,16 +11,13 @@ Validates application resilience against:
 """
 
 from pathlib import Path
-import tempfile
 import numpy as np
 import pytest
 
 from attendance_agent.audio.analyzer import AudioAnalyzer
 from attendance_agent.audio.capture import AudioSourceLoader
-from attendance_agent.config import AppConfig, get_config
 from attendance_agent.fusion.scoring import MultimodalFusionEngine
 from attendance_agent.fusion.synchronizer import SynchronizedWindow
-from attendance_agent.models import AttendanceStatus, SessionStatus
 from attendance_agent.storage.database import DatabaseManager, init_db
 from attendance_agent.vision.attendance import PresenceAttendanceEngine
 from attendance_agent.vision.capture import VideoSource

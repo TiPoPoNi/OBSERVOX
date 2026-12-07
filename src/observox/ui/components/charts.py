@@ -19,18 +19,33 @@ def build_activity_timeline_chart(
     fig = go.Figure()
 
     fig.add_hrect(
-        y0=0, y1=30, fillcolor="#64748b", opacity=0.08, line_width=0,
-        annotation_text="Low Activity (<30)", annotation_position="top left",
+        y0=0,
+        y1=30,
+        fillcolor="#64748b",
+        opacity=0.08,
+        line_width=0,
+        annotation_text="Low Activity (<30)",
+        annotation_position="top left",
         annotation_font=dict(size=10, color="#64748b"),
     )
     fig.add_hrect(
-        y0=30, y1=70, fillcolor="#10b981", opacity=0.08, line_width=0,
-        annotation_text="Moderate Activity (30-70)", annotation_position="top left",
+        y0=30,
+        y1=70,
+        fillcolor="#10b981",
+        opacity=0.08,
+        line_width=0,
+        annotation_text="Moderate Activity (30-70)",
+        annotation_position="top left",
         annotation_font=dict(size=10, color="#059669"),
     )
     fig.add_hrect(
-        y0=70, y1=100, fillcolor="#f59e0b", opacity=0.08, line_width=0,
-        annotation_text="High Activity (>70)", annotation_position="top left",
+        y0=70,
+        y1=100,
+        fillcolor="#f59e0b",
+        opacity=0.08,
+        line_width=0,
+        annotation_text="High Activity (>70)",
+        annotation_position="top left",
         annotation_font=dict(size=10, color="#d97706"),
     )
 
@@ -172,7 +187,8 @@ def build_attendance_distribution_chart(
                 values=values,
                 hole=0.55,
                 marker=dict(colors=colors, line=dict(color="#ffffff", width=2)),
-                textinfo="label+value",
+                textinfo="value+percent",
+                textposition="inside",
                 hoverinfo="label+value+percent",
             )
         ]
@@ -180,8 +196,12 @@ def build_attendance_distribution_chart(
 
     layout = get_themed_plotly_layout(
         title="Attendance Status Breakdown",
-        height=280,
-        show_legend=False,
+        height=310,
+        show_legend=True,
+    )
+    layout["margin"] = dict(l=20, r=20, t=44, b=64)
+    layout["legend"] = dict(
+        orientation="h", yanchor="top", y=-0.06, xanchor="center", x=0.5, font=dict(size=11)
     )
     fig.update_layout(layout)
     return fig

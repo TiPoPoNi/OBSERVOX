@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from contextlib import suppress
 import shutil
 import time
 from typing import Optional
@@ -18,7 +19,6 @@ from observox.ui.styles.design_system import (
     get_theme_tokens,
     render_alert_box,
     render_empty_state,
-    render_metric_card,
     render_section_heading,
     render_status_badge,
 )
@@ -40,13 +40,17 @@ def render_dashboard_overview(db: DatabaseManager, config: Optional[AppConfig] =
     is_active = st.session_state.get("session_active", False)
     active_sid = st.session_state.get("current_session_id")
     if is_active and active_sid:
-        elapsed = int(time.time() - (st.session_state.get("session_start_time") or time.time()) + st.session_state.get("session_accumulated_seconds", 0.0))
+        elapsed = int(
+            time.time()
+            - (st.session_state.get("session_start_time") or time.time())
+            + st.session_state.get("session_accumulated_seconds", 0.0)
+        )
         mins, secs = divmod(elapsed, 60)
         track_cnt = len(st.session_state.get("live_track_events", {}))
         render_alert_box(
             title=f"Active Observation Session in Progress — {active_sid}",
             message=f"Elapsed time: <b>{mins:02d}:{secs:02d}</b> | Active anonymous tracks: <b>{track_cnt}</b>. "
-                    f"Use <b>Session Studio</b> in the sidebar to manage or finalize the session.",
+            f"Use <b>Session Studio</b> in the sidebar to manage or finalize the session.",
             level="warning",
             icon="📹",
         )
@@ -92,7 +96,9 @@ def render_dashboard_overview(db: DatabaseManager, config: Optional[AppConfig] =
     )
 
     active_count = sum(
-        1 for s in recent_sessions if s.get("status") in (SessionStatus.ACTIVE.value, SessionStatus.PAUSED.value)
+        1
+        for s in recent_sessions
+        if s.get("status") in (SessionStatus.ACTIVE.value, SessionStatus.PAUSED.value)
     )
 
     # 3. Top Executive KPIs
@@ -116,7 +122,7 @@ def render_dashboard_overview(db: DatabaseManager, config: Optional[AppConfig] =
         st.metric(
             label="Avg Presence Estimate",
             value=f"{avg_pres:.1f}%",
-            delta="Across present tracks" if total_rec > 0 else "No records yet",
+            delta="Present tracks avg" if total_rec > 0 else "No records yet",
         )
     with col4:
         st.metric(
@@ -145,17 +151,23 @@ def render_dashboard_overview(db: DatabaseManager, config: Optional[AppConfig] =
         model_ok = cfg.storage.face_model_path.exists()
         ffmpeg_ok = shutil.which("ffmpeg") is not None
 
-        db_badge = render_status_badge(f"DB OK ({db_latency:.1f} ms)" if db_ok else "DB ERROR", "success" if db_ok else "danger")
-        model_badge = render_status_badge("MediaPipe Ready" if model_ok else "Model Missing", "success" if model_ok else "danger")
-        ff_badge = render_status_badge("FFmpeg Ready" if ffmpeg_ok else "FFmpeg Optional", "success" if ffmpeg_ok else "neutral")
+        db_badge = render_status_badge(
+            f"DB OK ({db_latency:.1f} ms)" if db_ok else "DB ERROR", "success" if db_ok else "danger"
+        )
+        model_badge = render_status_badge(
+            "MediaPipe Ready" if model_ok else "Model Missing", "success" if model_ok else "danger"
+        )
+        ff_badge = render_status_badge(
+            "FFmpeg Ready" if ffmpeg_ok else "FFmpeg Optional", "success" if ffmpeg_ok else "neutral"
+        )
         priv_badge = render_status_badge("No Biometrics Stored", "info")
 
         st.markdown(
             f"""
-            <div style="background-color: {t['bg_card']}; border: 1px solid {t['border_subtle']};
+            <div style="background-color: {t["bg_card"]}; border: 1px solid {t["border_subtle"]};
                         border-radius: 8px; padding: 0.9rem 1.15rem;">
                 <div style="font-size: 0.76rem; font-weight: 600; text-transform: uppercase;
-                            color: {t['text_muted']}; margin-bottom: 0.5rem;">
+                            color: {t["text_muted"]}; margin-bottom: 0.5rem;">
                     System Readiness &amp; Privacy Status
                 </div>
                 <div style="display: flex; flex-wrap: wrap; gap: 8px;">
@@ -169,7 +181,9 @@ def render_dashboard_overview(db: DatabaseManager, config: Optional[AppConfig] =
     with actions_col:
         qa1, qa2 = st.columns(2)
         with qa1:
-            if st.button("🚀 Run Demo Session", use_container_width=True, type="primary", key="btn_overview_demo"):
+            if st.button(
+                "🚀 Run Demo Session", use_container_width=True, type="primary", key="btn_overview_demo"
+            ):
                 with st.spinner("Creating synthetic demo session..."):
                     demo_id = generate_synthetic_demo_session(db)
                     st.session_state["selected_session_id"] = demo_id
@@ -179,10 +193,8 @@ def render_dashboard_overview(db: DatabaseManager, config: Optional[AppConfig] =
         with qa2:
             if st.button("📹 Open Session Studio", use_container_width=True, key="btn_overview_studio"):
                 st.session_state["active_nav"] = "session-studio"
-                try:
+                with suppress(Exception):
                     st.query_params["page"] = "session-studio"
-                except Exception:
-                    pass
                 st.rerun()
 
     st.markdown("<div style='margin-top: 1.2rem;'></div>", unsafe_allow_html=True)
@@ -216,7 +228,7 @@ def render_dashboard_overview(db: DatabaseManager, config: Optional[AppConfig] =
         render_alert_box(
             title=f"Unfinalized Sessions Detected ({len(unclosed_sessions)})",
             message=f"There are {len(unclosed_sessions)} session(s) left in 'active' or 'paused' state. "
-                    f"Inspect or close them in Session History or Session Studio.",
+            f"Inspect or close them in Session History or Session Studio.",
             level="warning",
             icon="⚠️",
         )

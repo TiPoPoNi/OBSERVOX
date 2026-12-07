@@ -8,7 +8,7 @@ offline without external LLM dependencies, with optional natural language explan
 
 from __future__ import annotations
 
-from typing import Any, Dict, List, Optional
+from typing import List, Optional
 
 from observox.agent.context_manager import RecommendationContextManager
 from observox.agent.evaluation import AgentEvaluationReport, RecommendationAgentEvaluator

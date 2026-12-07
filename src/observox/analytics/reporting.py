@@ -7,7 +7,7 @@ import html
 import json
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any, Dict
 
 from observox.analytics.session_analytics import generate_session_summary
 from observox.config.logging_config import get_logger

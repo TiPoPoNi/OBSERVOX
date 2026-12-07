@@ -19,19 +19,12 @@ import pytest
 
 from observox.core.schemas.fusion import (
     ModalityFeatureContract,
-    SessionActivityReport,
     SynchronizedWindow,
-    WindowActivityScore,
 )
 from observox.fusion.confidence_fusion import (
-    classify_activity_label,
-    compute_dynamic_modality_weights,
     compute_modality_agreement,
 )
 from observox.fusion.feature_fusion import (
-    ConfidenceAwareFusionEngine,
-    EarlyFusionEngine,
-    LateFusionEngine,
     MultimodalFusionEngine,
 )
 from observox.fusion.synchronizer import (

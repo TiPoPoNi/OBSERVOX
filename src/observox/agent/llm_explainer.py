@@ -12,7 +12,7 @@ import json
 import os
 import urllib.error
 import urllib.request
-from typing import Any, Dict, Optional
+from typing import Dict
 
 from observox.config.logging_config import get_logger
 from observox.core.schemas.recommendation import Recommendation
@@ -110,7 +110,9 @@ class LLMRecommendationExplainer:
             method="POST",
         )
 
-        with urllib.request.urlopen(req, timeout=self.timeout_seconds) as response:
+        if not url.startswith("https://"):
+            raise ValueError("LLM endpoint URL must use HTTPS.")
+        with urllib.request.urlopen(req, timeout=self.timeout_seconds) as response:  # noqa: S310
             res_data = json.loads(response.read().decode("utf-8"))
             candidates = res_data.get("candidates", [])
             if candidates:

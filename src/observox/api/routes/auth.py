@@ -89,7 +89,7 @@ def login_user(
 
     token_data = TokenOut(
         access_token=token_str,
-        token_type="bearer",
+        token_type="bearer",  # noqa: S106
         expires_in_seconds=expires_minutes * 60,
         user_id=user["id"],
         username=user["username"],

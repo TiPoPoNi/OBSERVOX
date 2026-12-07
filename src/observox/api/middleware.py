@@ -17,7 +17,6 @@ from observox.core.exceptions.base import (
     ConflictError,
     NotFoundError,
     ObservoxError,
-    ValidationError as DomainValidationError,
 )
 from observox.database.connection import get_current_iso_timestamp
 

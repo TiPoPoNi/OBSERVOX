@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import plotly.graph_objects as go
-import pytest
 
 from observox.ui.components.charts import (
     build_activity_timeline_chart,

@@ -2,11 +2,9 @@
 
 from __future__ import annotations
 
-import sqlite3
 from pathlib import Path
 
 from observox.config.logging_config import get_logger
-from observox.database.connection import get_connection
 
 logger = get_logger("observox.database.schema")
 

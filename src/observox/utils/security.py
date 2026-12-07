@@ -121,7 +121,7 @@ def validate_file_magic_bytes(header_bytes: bytes, file_extension: str) -> bool:
             try:
                 header_bytes.decode("latin-1")
             except Exception:
-                raise ValidationError("CSV file is not valid UTF-8 or ASCII encoded text.")
+                raise ValidationError("CSV file is not valid UTF-8 or ASCII encoded text.") from None
         return True
 
     # Audio & Video Container Magic Byte Validation
@@ -131,7 +131,7 @@ def validate_file_magic_bytes(header_bytes: bytes, file_extension: str) -> bool:
         if ext == "mp4":
             if b"ftyp" in header_bytes[:32]:
                 return True
-            raise ValidationError(f"Invalid MP4 video container header: 'ftyp' box missing.")
+            raise ValidationError("Invalid MP4 video container header: 'ftyp' box missing.")
 
         # AVI: 'RIFF' at 0, 'AVI ' at 8
         if ext == "avi":
@@ -201,20 +201,25 @@ def save_uploaded_file_chunked(
     total_written = 0
     first_chunk = b""
 
-    with open(target_path, "wb") as out_f:
-        while True:
-            chunk = uploaded_file.read(chunk_size)
-            if not chunk:
-                break
-            if not first_chunk:
-                first_chunk = chunk[:64]
-                validate_file_magic_bytes(first_chunk, file_extension)
-            total_written += len(chunk)
-            if total_written > max_bytes:
-                validate_file_size(total_written, max_bytes)
-            out_f.write(chunk)
+    try:
+        with open(target_path, "wb") as out_f:
+            while True:
+                chunk = uploaded_file.read(chunk_size)
+                if not chunk:
+                    break
+                if not first_chunk:
+                    first_chunk = chunk[:64]
+                    validate_file_magic_bytes(first_chunk, file_extension)
+                total_written += len(chunk)
+                if total_written > max_bytes:
+                    validate_file_size(total_written, max_bytes)
+                out_f.write(chunk)
 
-    if total_written == 0:
-        raise ValidationError("Uploaded file is empty (0 bytes).")
+        if total_written == 0:
+            raise ValidationError("Uploaded file is empty (0 bytes).")
+    except Exception:
+        target_path.unlink(missing_ok=True)
+        raise
+
     return total_written
 

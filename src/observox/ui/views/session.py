@@ -14,7 +14,7 @@ import streamlit as st
 
 from observox.audio.analyzer import AudioAnalyzer
 from observox.audio.capture import AudioSourceLoader, MicrophoneCapture
-from observox.config.settings import AppConfig, get_config
+from observox.config.settings import AppConfig
 from observox.core.schemas.session import SessionStatus
 from observox.core.schemas.vision import FaceBoundingBox, RawDetection
 from observox.database.repository import DatabaseManager
@@ -83,7 +83,7 @@ def render_live_recorded_session(
         render_alert_box(
             title="Public Demo Mode Active (OBSERVOX_DEMO_MODE=true)",
             message="Physical camera and microphone hardware capture are disabled on public demo deployments. "
-                    "Use the Synthetic Classroom Simulation below or deploy locally for live camera/microphone observation.",
+            "Use the Synthetic Classroom Simulation below or deploy locally for live camera/microphone observation.",
             level="info",
             icon="🧪",
         )
@@ -117,7 +117,9 @@ def render_live_recorded_session(
 
     # Calculate elapsed timer & session progress
     if is_active and not is_paused and st.session_state.session_start_time:
-        elapsed_sec = float(time.time() - st.session_state.session_start_time + st.session_state.session_accumulated_seconds)
+        elapsed_sec = float(
+            time.time() - st.session_state.session_start_time + st.session_state.session_accumulated_seconds
+        )
     else:
         elapsed_sec = float(st.session_state.session_accumulated_seconds)
 
@@ -196,14 +198,27 @@ def render_live_recorded_session(
 
         if is_active:
             progress_ratio = min(1.0, elapsed_sec / max(1.0, float(planned_mins) * 60.0))
-            st.progress(progress_ratio, text=f"Session Progress: {int(elapsed_sec)}s / {int(planned_mins)*60}s target")
+            st.progress(
+                progress_ratio,
+                text=f"Session Progress: {int(elapsed_sec)}s / {int(planned_mins) * 60}s target",
+            )
 
         # Lifecycle Action Buttons
         b1, b2, b3, b4 = st.columns(4)
         with b1:
-            if st.button("▶ Start Session", type="primary", use_container_width=True, disabled=is_active, key="btn_studio_start"):
+            if st.button(
+                "▶ Start Session",
+                type="primary",
+                use_container_width=True,
+                disabled=is_active,
+                key="btn_studio_start",
+            ):
                 try:
-                    enforce_sensor_consent(consent_confirmed, config=config, mode="synthetic_demo" if config.demo_mode else "live")
+                    enforce_sensor_consent(
+                        consent_confirmed,
+                        config=config,
+                        mode="synthetic_demo" if config.demo_mode else "live",
+                    )
                 except Exception as exc:
                     st.error(str(exc))
                 else:
@@ -226,10 +241,15 @@ def render_live_recorded_session(
                     st.rerun()
 
         with b2:
-            if st.button("⏸ Pause", use_container_width=True, disabled=(not is_active or is_paused), key="btn_studio_pause"):
+            if st.button(
+                "⏸ Pause",
+                use_container_width=True,
+                disabled=(not is_active or is_paused),
+                key="btn_studio_pause",
+            ):
                 now = time.time()
                 start_t = st.session_state.session_start_time or now
-                st.session_state.session_accumulated_seconds += (now - start_t)
+                st.session_state.session_accumulated_seconds += now - start_t
                 st.session_state.session_paused = True
                 st.session_state.session_start_time = None
                 if st.session_state.current_session_id:
@@ -241,7 +261,12 @@ def render_live_recorded_session(
                 st.rerun()
 
         with b3:
-            if st.button("▶ Resume", use_container_width=True, disabled=(not is_active or not is_paused), key="btn_studio_resume"):
+            if st.button(
+                "▶ Resume",
+                use_container_width=True,
+                disabled=(not is_active or not is_paused),
+                key="btn_studio_resume",
+            ):
                 st.session_state.session_start_time = time.time()
                 st.session_state.session_paused = False
                 if st.session_state.current_session_id:
@@ -250,11 +275,18 @@ def render_live_recorded_session(
 
         with b4:
             with st.popover("⏹ Stop & Finalize", use_container_width=True, disabled=not is_active):
-                st.warning("Finalizing evaluates presence attendance, synchronizes multimodal windows, and saves recommendations.")
-                if st.button("Confirm Finalize", type="primary", use_container_width=True, key="btn_studio_confirm_stop"):
+                st.warning(
+                    "Finalizing evaluates presence attendance, synchronizes multimodal windows, and saves recommendations."
+                )
+                if st.button(
+                    "Confirm Finalize",
+                    type="primary",
+                    use_container_width=True,
+                    key="btn_studio_confirm_stop",
+                ):
                     total_elapsed = float(st.session_state.session_accumulated_seconds)
                     if st.session_state.session_start_time and not is_paused:
-                        total_elapsed += (time.time() - st.session_state.session_start_time)
+                        total_elapsed += time.time() - st.session_state.session_start_time
                     total_elapsed = max(1.0, total_elapsed)
 
                     sid = st.session_state.current_session_id
@@ -293,7 +325,7 @@ def render_live_recorded_session(
         render_alert_box(
             title=f"Session Completed & Ready for Review — `{done_sid}`",
             message="All multimodal windows, presence attendance records, and advisory suggestions are persisted. "
-                    "Navigate to <b>Attendance Manager</b> to confirm attendance or <b>Multimodal Analytics</b> to inspect trajectories.",
+            "Navigate to <b>Attendance Manager</b> to confirm attendance or <b>Multimodal Analytics</b> to inspect trajectories.",
             level="success",
             icon="✓",
         )
@@ -316,10 +348,18 @@ def render_live_recorded_session(
     if input_method == "Synthetic Classroom Simulation":
         with col_view:
             st.markdown("##### Simulated Multi-Participant Stream")
-            st.caption("Demonstrates anonymous spatial bounding-box tracking, occlusion recovery, and optional synthetic acoustic analysis without hardware cameras.")
-            sim_steps = st.slider("Simulation Frames", min_value=6, max_value=30, value=12, step=1, key="sim_steps_slider")
-            include_synth_audio = st.checkbox("Generate paired synthetic lecture audio track", value=True, key="chk_synth_audio")
-            run_sim = st.button("▶ Run Synthetic Simulation", type="primary", use_container_width=True, key="btn_run_sim")
+            st.caption(
+                "Demonstrates anonymous spatial bounding-box tracking, occlusion recovery, and optional synthetic acoustic analysis without hardware cameras."
+            )
+            sim_steps = st.slider(
+                "Simulation Frames", min_value=6, max_value=30, value=12, step=1, key="sim_steps_slider"
+            )
+            include_synth_audio = st.checkbox(
+                "Generate paired synthetic lecture audio track", value=True, key="chk_synth_audio"
+            )
+            run_sim = st.button(
+                "▶ Run Synthetic Simulation", type="primary", use_container_width=True, key="btn_run_sim"
+            )
             img_placeholder = st.empty()
 
         with col_metrics:
@@ -349,7 +389,15 @@ def render_live_recorded_session(
                 timestamp = step * 0.5
                 frame = np.ones((480, 640, 3), dtype=np.uint8) * 242
                 cv2.rectangle(frame, (50, 20), (590, 82), (30, 52, 70), -1)
-                cv2.putText(frame, "SYNTHETIC CLASSROOM STREAM (NO REAL FACES)", (85, 58), cv2.FONT_HERSHEY_SIMPLEX, 0.58, (235, 245, 255), 2)
+                cv2.putText(
+                    frame,
+                    "SYNTHETIC CLASSROOM STREAM (NO REAL FACES)",
+                    (85, 58),
+                    cv2.FONT_HERSHEY_SIMPLEX,
+                    0.58,
+                    (235, 245, 255),
+                    2,
+                )
 
                 dets = []
                 # Track 1
@@ -405,7 +453,9 @@ def render_live_recorded_session(
                     }
                     for tr in result.all_tracks
                 ]
-                telemetry_placeholder.dataframe(pd.DataFrame(track_rows), use_container_width=True, hide_index=True)
+                telemetry_placeholder.dataframe(
+                    pd.DataFrame(track_rows), use_container_width=True, hide_index=True
+                )
                 time.sleep(0.05)
 
             st.session_state.studio_last_quality["lighting"] = "Optimal (Synthetic)"
@@ -414,11 +464,17 @@ def render_live_recorded_session(
             audio_dicts: List[Dict[str, Any]] = []
             dur_s = max(5.0, sim_steps * 0.5)
             if include_synth_audio:
-                sig = AudioAnalyzer.generate_synthetic_audio(duration_seconds=dur_s, sample_rate=config.audio.sample_rate)
-                a_report = processing_service.audio_analyzer.analyze_audio_signal(sig, sample_rate=config.audio.sample_rate)
+                sig = AudioAnalyzer.generate_synthetic_audio(
+                    duration_seconds=dur_s, sample_rate=config.audio.sample_rate
+                )
+                a_report = processing_service.audio_analyzer.analyze_audio_signal(
+                    sig, sample_rate=config.audio.sample_rate
+                )
                 audio_dicts = [m.to_dict() for m in a_report.metrics]
                 db.record_audio_metrics_batch(sim_sid, audio_dicts)
-                st.session_state.studio_last_quality["audio_status"] = f"Synthetic Audio ({a_report.window_count} windows)"
+                st.session_state.studio_last_quality["audio_status"] = (
+                    f"Synthetic Audio ({a_report.window_count} windows)"
+                )
 
             if not st.session_state.session_active:
                 session_service.finalize_session(
@@ -444,8 +500,12 @@ def render_live_recorded_session(
     elif input_method == "Upload Local Audio File (WAV/MP3)":
         with col_view:
             st.markdown("##### Optional Classroom Audio Stream Analysis")
-            st.caption("Upload a local WAV, MP3, FLAC, or OGG file to compute windowed RMS, ZCR, and VAD acoustic metrics.")
-            uploaded_audio = st.file_uploader("Select Audio File", type=["wav", "mp3", "flac", "ogg"], key="uploader_audio")
+            st.caption(
+                "Upload a local WAV, MP3, FLAC, or OGG file to compute windowed RMS, ZCR, and VAD acoustic metrics."
+            )
+            uploaded_audio = st.file_uploader(
+                "Select Audio File", type=["wav", "mp3", "flac", "ogg"], key="uploader_audio"
+            )
         with col_metrics:
             st.markdown("##### Acoustic Quality & VAD Metrics")
             audio_metrics_box = st.empty()
@@ -473,8 +533,12 @@ def render_live_recorded_session(
 
                     if st.button("▶ Analyze Local Audio Stream", type="primary", use_container_width=True):
                         with st.spinner("Computing acoustic energy & Voice Activity Detection..."):
-                            signal, sr = AudioSourceLoader.load_audio(temp_audio_path, target_sr=config.audio.sample_rate)
-                            report = processing_service.audio_analyzer.analyze_audio_signal(signal, sample_rate=sr)
+                            signal, sr = AudioSourceLoader.load_audio(
+                                temp_audio_path, target_sr=config.audio.sample_rate
+                            )
+                            report = processing_service.audio_analyzer.analyze_audio_signal(
+                                signal, sample_rate=sr
+                            )
                             dicts = [m.to_dict() for m in report.metrics]
                             db.record_audio_metrics_batch(target_sid, dicts)
 
@@ -485,17 +549,27 @@ def render_live_recorded_session(
                                     tracking_events=[],
                                     audio_metrics=dicts,
                                 )
-                                db.close_session(target_sid, duration_seconds=max(1.0, report.total_duration_seconds))
+                                db.close_session(
+                                    target_sid, duration_seconds=max(1.0, report.total_duration_seconds)
+                                )
 
-                            st.session_state.studio_last_quality["audio_status"] = f"{report.window_count} windows analyzed"
-                            audio_metrics_box.dataframe(pd.DataFrame(dicts[:20]), use_container_width=True, hide_index=True)
-                            st.success(f"Analyzed {report.window_count} audio windows ({report.total_duration_seconds:.1f}s) for `{target_sid}`.")
+                            st.session_state.studio_last_quality["audio_status"] = (
+                                f"{report.window_count} windows analyzed"
+                            )
+                            audio_metrics_box.dataframe(
+                                pd.DataFrame(dicts[:20]), use_container_width=True, hide_index=True
+                            )
+                            st.success(
+                                f"Analyzed {report.window_count} audio windows ({report.total_duration_seconds:.1f}s) for `{target_sid}`."
+                            )
             except Exception as exc:
                 st.error(f"Audio ingestion failed: {exc}")
 
     # Mode C: Local Video Upload
     elif input_method == "Upload Local Video File (MP4/AVI/MOV)":
-        uploaded_video = st.file_uploader("Upload Local Classroom Video (MP4, AVI, MOV)", type=["mp4", "avi", "mov"], key="uploader_video")
+        uploaded_video = st.file_uploader(
+            "Upload Local Classroom Video (MP4, AVI, MOV)", type=["mp4", "avi", "mov"], key="uploader_video"
+        )
         with col_view:
             video_placeholder = st.empty()
         with col_metrics:
@@ -516,21 +590,32 @@ def render_live_recorded_session(
 
                     with VideoSource(temp_path) as vsource:
                         if not vsource.is_opened():
-                            st.error("Unable to open uploaded video container. Verify encoding or container integrity.")
+                            st.error(
+                                "Unable to open uploaded video container. Verify encoding or container integrity."
+                            )
                             return
 
                         props = vsource.get_properties()
                         total_frames = int(props.get("total_frames", props.get("frame_count", 0)) or 0)
                         fps = float(props.get("fps", 15.0) or 15.0)
-                        st.info(f"Validated `{clean_name}` ({props.get('width', 0)}x{props.get('height', 0)} @ {fps:.1f} FPS, {total_frames} frames)")
+                        st.info(
+                            f"Validated `{clean_name}` ({props.get('width', 0)}x{props.get('height', 0)} @ {fps:.1f} FPS, {total_frames} frames)"
+                        )
 
                         max_budget = min(150, total_frames) if total_frames > 10 else 30
-                        max_frames = st.slider("Process Frame Budget", min_value=5, max_value=max(10, max_budget), value=min(30, max_budget))
+                        max_frames = st.slider(
+                            "Process Frame Budget",
+                            min_value=5,
+                            max_value=max(10, max_budget),
+                            value=min(30, max_budget),
+                        )
 
                         if st.button("▶ Process Local Video", type="primary", use_container_width=True):
                             detector = _get_or_init_detector(config)
                             if detector is None:
-                                st.error("FaceDetector not initialized. Run `python scripts/setup_models.py` to verify local weights.")
+                                st.error(
+                                    "FaceDetector not initialized. Run `python scripts/setup_models.py` to verify local weights."
+                                )
                                 return
 
                             tracker = AnonymousFaceTracker(
@@ -546,7 +631,9 @@ def render_live_recorded_session(
                             st.session_state.selected_session_id = vid_sid
 
                             with st.spinner("Attempting local audio track extraction..."):
-                                audio_dicts = processing_service.extract_and_analyze_video_audio(vid_sid, temp_path)
+                                audio_dicts = processing_service.extract_and_analyze_video_audio(
+                                    vid_sid, temp_path
+                                )
 
                             frame_idx = 0
                             vid_events: Dict[int, List[float]] = {}
@@ -561,11 +648,15 @@ def render_live_recorded_session(
                                 ts = frame_idx / (fps if fps > 0 else 15.0)
                                 light_diag = evaluate_lighting_detailed(frame)
                                 is_blur, _ = evaluate_frame_blur(frame)
-                                st.session_state.studio_last_quality["lighting"] = str(light_diag["status"]).title()
+                                st.session_state.studio_last_quality["lighting"] = str(
+                                    light_diag["status"]
+                                ).title()
 
                                 detections, meta = detector.detect_faces(frame, timestamp=ts)
                                 result = tracker.update(detections, timestamp=ts)
-                                annotated = annotate_frame(frame, result, low_light=meta.get("low_light", False), is_blurred=is_blur)
+                                annotated = annotate_frame(
+                                    frame, result, low_light=meta.get("low_light", False), is_blurred=is_blur
+                                )
                                 video_placeholder.image(annotated, channels="BGR", use_container_width=True)
 
                                 for trk in result.active_tracks:
@@ -583,20 +674,24 @@ def render_live_recorded_session(
                                     }
                                     vid_raw.append(row)
                                     if st.session_state.session_active:
-                                        st.session_state.live_track_events.setdefault(trk.track_id, []).append(ts)
+                                        st.session_state.live_track_events.setdefault(
+                                            trk.track_id, []
+                                        ).append(ts)
                                         st.session_state.live_raw_tracking_records.append(row)
 
                                 if result.all_tracks:
                                     video_telemetry.dataframe(
-                                        pd.DataFrame([
-                                            {
-                                                "Track ID": f"#P_{tr.track_id}",
-                                                "Status": tr.status,
-                                                "Confidence": f"{int(tr.confidence*100)}%",
-                                                "Detections": tr.total_detections,
-                                            }
-                                            for tr in result.all_tracks
-                                        ]),
+                                        pd.DataFrame(
+                                            [
+                                                {
+                                                    "Track ID": f"#P_{tr.track_id}",
+                                                    "Status": tr.status,
+                                                    "Confidence": f"{int(tr.confidence * 100)}%",
+                                                    "Detections": tr.total_detections,
+                                                }
+                                                for tr in result.all_tracks
+                                            ]
+                                        ),
                                         use_container_width=True,
                                         hide_index=True,
                                     )
@@ -620,15 +715,25 @@ def render_live_recorded_session(
                                     audio_metrics=audio_dicts,
                                 )
                                 st.session_state.studio_completed_sid = vid_sid
-                            st.success(f"Processed {frame_idx} frames safely (raw media file immediately unlinked).")
+                            st.success(
+                                f"Processed {frame_idx} frames safely (raw media file immediately unlinked)."
+                            )
             except Exception as exc:
                 st.error(f"Video upload validation or processing failed: {exc}")
 
     # Mode D: Live Webcam Feed
     elif input_method == "Live Webcam Feed":
-        cam_idx = st.number_input("Camera Device Index", min_value=0, max_value=5, value=int(config.vision.camera_index), key="live_cam_idx")
+        cam_idx = st.number_input(
+            "Camera Device Index",
+            min_value=0,
+            max_value=5,
+            value=int(config.vision.camera_index),
+            key="live_cam_idx",
+        )
         mic_ok = MicrophoneCapture.is_available()
-        st.caption(f"Microphone Hardware Status: {'Detected' if mic_ok else 'Unavailable / No input channels'}")
+        st.caption(
+            f"Microphone Hardware Status: {'Detected' if mic_ok else 'Unavailable / No input channels'}"
+        )
 
         with col_view:
             cam_placeholder = st.empty()
@@ -643,7 +748,11 @@ def render_live_recorded_session(
                 st.error(str(exc))
                 return
 
-            with VideoSource(source=int(cam_idx), target_width=config.vision.frame_width, target_height=config.vision.frame_height) as source:
+            with VideoSource(
+                source=int(cam_idx),
+                target_width=config.vision.frame_width,
+                target_height=config.vision.frame_height,
+            ) as source:
                 if not source.is_opened():
                     st.warning(
                         f"Camera device index {cam_idx} could not be opened. Ensure webcam permissions are enabled and no other application locks the camera."
@@ -680,7 +789,16 @@ def render_live_recorded_session(
                                     )
                             if res.all_tracks:
                                 cam_telemetry.dataframe(
-                                    pd.DataFrame([{"Track ID": f"#P_{tr.track_id}", "Status": tr.status, "Conf": f"{int(tr.confidence*100)}%"} for tr in res.all_tracks]),
+                                    pd.DataFrame(
+                                        [
+                                            {
+                                                "Track ID": f"#P_{tr.track_id}",
+                                                "Status": tr.status,
+                                                "Conf": f"{int(tr.confidence * 100)}%",
+                                            }
+                                            for tr in res.all_tracks
+                                        ]
+                                    ),
                                     use_container_width=True,
                                     hide_index=True,
                                 )

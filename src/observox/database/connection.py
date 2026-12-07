@@ -13,7 +13,7 @@ from contextlib import contextmanager
 from datetime import datetime, timezone
 from enum import Enum
 from pathlib import Path
-from typing import Any, Generator, Optional, Union
+from typing import Any, Generator, Union
 
 from observox.config.logging_config import get_logger
 

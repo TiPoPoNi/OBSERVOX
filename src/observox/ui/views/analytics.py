@@ -17,13 +17,11 @@ from observox.ui.components.charts import (
 )
 from observox.ui.components.selectors import session_selector
 from observox.ui.styles.design_system import (
-    COLOR_PRIMARY,
     STATUS_COLORS,
     get_themed_plotly_layout,
     render_alert_box,
     render_empty_state,
     render_section_heading,
-    render_status_badge,
 )
 
 
@@ -142,7 +140,7 @@ def render_engagement_analytics(db: DatabaseManager, config: Optional[AppConfig]
         render_alert_box(
             title="Missing Modality Notice — Confidence Dynamically Reweighted",
             message=f"Missing stream(s): <b>{', '.join(missing_parts)}</b>. "
-                    f"The fusion engine automatically discounted window confidence to reflect partial observability.",
+            f"The fusion engine automatically discounted window confidence to reflect partial observability.",
             level="warning",
             icon="⚠️",
         )
@@ -150,7 +148,7 @@ def render_engagement_analytics(db: DatabaseManager, config: Optional[AppConfig]
         render_alert_box(
             title="Data Quality Advisory",
             message=f"Low-confidence windows (<65%): <b>{low_conf_windows}</b> | "
-                    f"High ambient acoustic noise intervals: <b>{high_noise_count}</b>.",
+            f"High ambient acoustic noise intervals: <b>{high_noise_count}</b>.",
             level="info",
             icon="ℹ️",
         )
@@ -185,9 +183,14 @@ def render_engagement_analytics(db: DatabaseManager, config: Optional[AppConfig]
 
     c1, c2 = st.columns(2)
     with c1:
-        st.plotly_chart(build_modality_signals_chart(times, vis_vals, aud_vals, mov_vals), use_container_width=True)
+        st.plotly_chart(
+            build_modality_signals_chart(times, vis_vals, aud_vals, mov_vals), use_container_width=True
+        )
     with c2:
-        w_sum = max(1e-6, cfg.fusion.weight_visual_presence + cfg.fusion.weight_audio_activity + cfg.fusion.weight_movement)
+        w_sum = max(
+            1e-6,
+            cfg.fusion.weight_visual_presence + cfg.fusion.weight_audio_activity + cfg.fusion.weight_movement,
+        )
         w_v = cfg.fusion.weight_visual_presence / w_sum
         w_a = cfg.fusion.weight_audio_activity / w_sum
         w_m = cfg.fusion.weight_movement / w_sum
@@ -195,7 +198,9 @@ def render_engagement_analytics(db: DatabaseManager, config: Optional[AppConfig]
         c_vis = [v * w_v for v in vis_vals]
         c_aud = [a * w_a for a in aud_vals]
         c_mov = [m * w_m for m in mov_vals]
-        st.plotly_chart(build_constituent_contributions_chart(times, c_vis, c_aud, c_mov), use_container_width=True)
+        st.plotly_chart(
+            build_constituent_contributions_chart(times, c_vis, c_aud, c_mov), use_container_width=True
+        )
 
     # Acoustic RMS Profile Chart (when raw acoustic metrics are available)
     if audio_metrics:

@@ -8,10 +8,10 @@ without third-party neural runtimes or speech-to-text decoding.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import List, Optional, Tuple
+from typing import List, Tuple
 import numpy as np
 
-from observox.audio.features import compute_rms, compute_spectral_centroid, compute_zcr
+from observox.audio.features import compute_rms, compute_zcr
 from observox.audio.preprocessing import estimate_noise_floor, frame_audio, sanitize_audio
 
 

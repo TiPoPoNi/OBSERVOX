@@ -6,6 +6,7 @@ and local experiment/registry directories with zero fabricated fallback metrics.
 
 from __future__ import annotations
 
+from contextlib import suppress
 import json
 from pathlib import Path
 from typing import Any, Dict, Optional
@@ -43,8 +44,16 @@ def render_research_workspace(db: DatabaseManager, config: Optional[AppConfig] =
     t = get_theme_tokens()
 
     # Resolve real directories cleanly
-    exp_dir = cfg.storage.experiments_dir if cfg.storage.experiments_dir.exists() else (cfg.storage.models_dir / "mlops" / "experiments")
-    reg_dir = cfg.storage.registry_dir if cfg.storage.registry_dir.exists() else (cfg.storage.models_dir / "mlops" / "registry")
+    exp_dir = (
+        cfg.storage.experiments_dir
+        if cfg.storage.experiments_dir.exists()
+        else (cfg.storage.models_dir / "mlops" / "experiments")
+    )
+    reg_dir = (
+        cfg.storage.registry_dir
+        if cfg.storage.registry_dir.exists()
+        else (cfg.storage.models_dir / "mlops" / "registry")
+    )
     tracker = ExperimentTracker(exp_dir)
     registry = ModelRegistry(reg_dir)
 
@@ -58,7 +67,7 @@ def render_research_workspace(db: DatabaseManager, config: Optional[AppConfig] =
     render_alert_box(
         title="Synthetic Benchmark & Epistemic Notice",
         message="Core classroom detection, tracking, and pedagogical suggestions run deterministically without ML black boxes. "
-                "Optional pattern classification models below are trained exclusively on synthetic observation windows — never real student recordings.",
+        "Optional pattern classification models below are trained exclusively on synthetic observation windows — never real student recordings.",
         level="info",
         icon="🔬",
     )
@@ -71,7 +80,9 @@ def render_research_workspace(db: DatabaseManager, config: Optional[AppConfig] =
     rf_metrics = clf_results.get("random_forest", {})
 
     # 1. Dynamic Evaluation KPIs (no hardcoded numbers)
-    model_label = model_meta.get("model_name", "None Loaded").replace("multimodal_", "").replace("_", " ").title()
+    model_label = (
+        model_meta.get("model_name", "None Loaded").replace("multimodal_", "").replace("_", " ").title()
+    )
     acc_val = rf_metrics.get("accuracy")
     f1_val = rf_metrics.get("macro_f1")
     lat_us = rf_metrics.get("inference_latency_us")
@@ -80,7 +91,10 @@ def render_research_workspace(db: DatabaseManager, config: Optional[AppConfig] =
     with k1:
         st.metric("Trained Model Artifact", model_label, f"v{model_meta.get('model_version', '—')}")
     with k2:
-        st.metric("Benchmark Accuracy", f"{acc_val * 100:.1f}%" if isinstance(acc_val, (int, float)) else "Run Benchmark")
+        st.metric(
+            "Benchmark Accuracy",
+            f"{acc_val * 100:.1f}%" if isinstance(acc_val, (int, float)) else "Run Benchmark",
+        )
     with k3:
         st.metric("Macro F1-Score", f"{f1_val:.4f}" if isinstance(f1_val, (int, float)) else "Run Benchmark")
     with k4:
@@ -146,15 +160,22 @@ def render_research_workspace(db: DatabaseManager, config: Optional[AppConfig] =
             if feat_imps:
                 top_items = list(sorted(feat_imps.items(), key=lambda x: x[1], reverse=True))[:12]
                 st.plotly_chart(
-                    build_feature_importance_chart([k for k, _ in top_items], [float(v) for _, v in top_items]),
+                    build_feature_importance_chart(
+                        [k for k, _ in top_items], [float(v) for _, v in top_items]
+                    ),
                     use_container_width=True,
                 )
             else:
-                st.info("No feature importances found in `models/model_metadata.json`. Run `python scripts/train.py`.")
+                st.info(
+                    "No feature importances found in `models/model_metadata.json`. Run `python scripts/train.py`."
+                )
 
         with col_data:
             st.markdown("#### Dataset Split & Schema Provenance")
-            tr_sess = model_meta.get("training_sessions_count", eval_report.get("model_metadata", {}).get("training_sessions_count", "—"))
+            tr_sess = model_meta.get(
+                "training_sessions_count",
+                eval_report.get("model_metadata", {}).get("training_sessions_count", "—"),
+            )
             tr_win = model_meta.get("training_windows_count", "—")
             val_win = model_meta.get("validation_windows_count", "—")
             tst_win = model_meta.get("test_windows_count", "—")
@@ -163,9 +184,9 @@ def render_research_workspace(db: DatabaseManager, config: Optional[AppConfig] =
 
             st.markdown(
                 f"""
-                <div style="background-color: {t['bg_card']}; border: 1px solid {t['border_subtle']}; border-radius: 8px; padding: 1.05rem; font-size: 0.86rem; line-height: 1.65;">
+                <div style="background-color: {t["bg_card"]}; border: 1px solid {t["border_subtle"]}; border-radius: 8px; padding: 1.05rem; font-size: 0.86rem; line-height: 1.65;">
                     <strong>Active Artifact Metadata:</strong><br>
-                    • <strong>Feature Schema:</strong> <code>v{schema_v}</code> ({len(model_meta.get('feature_names', []))} features)<br>
+                    • <strong>Feature Schema:</strong> <code>v{schema_v}</code> ({len(model_meta.get("feature_names", []))} features)<br>
                     • <strong>Trained At:</strong> {trained_at} UTC<br>
                     • <strong>Train Sessions / Windows:</strong> {tr_sess} sessions / {tr_win} windows<br>
                     • <strong>Validation / Test Windows:</strong> {val_win} / {tst_win}<br>
@@ -199,9 +220,13 @@ def render_research_workspace(db: DatabaseManager, config: Optional[AppConfig] =
                             "Stage": v.stage.value if hasattr(v.stage, "value") else str(v.stage),
                             "Created": str(v.registered_at)[:19].replace("T", " "),
                             "SHA-256": f"{v.sha256[:14]}...",
-                            "Integrity": "Valid" if registry.verify_integrity(model_name, v.version) else "Missing",
+                            "Integrity": "Valid"
+                            if registry.verify_integrity(model_name, v.version)
+                            else "Missing",
                             "Accuracy": f"{v.metrics.get('accuracy', 0.0) * 100:.1f}%" if v.metrics else "—",
-                            "Macro F1": f"{v.metrics.get('macro_f1', v.metrics.get('f1_macro', 0.0)):.4f}" if v.metrics else "—",
+                            "Macro F1": f"{v.metrics.get('macro_f1', v.metrics.get('f1_macro', 0.0)):.4f}"
+                            if v.metrics
+                            else "—",
                         }
                         for v in artifacts
                     ]
@@ -209,9 +234,16 @@ def render_research_workspace(db: DatabaseManager, config: Optional[AppConfig] =
 
                     c_p1, c_p2, c_p3 = st.columns([2, 2, 1])
                     with c_p1:
-                        sel_ver = st.selectbox("Version", [v.version for v in artifacts], key=f"reg_v_{model_name}")
+                        sel_ver = st.selectbox(
+                            "Version", [v.version for v in artifacts], key=f"reg_v_{model_name}"
+                        )
                     with c_p2:
-                        stages = [ModelStage.DEVELOPMENT.value, ModelStage.STAGING.value, ModelStage.PRODUCTION.value, ModelStage.ARCHIVED.value]
+                        stages = [
+                            ModelStage.DEVELOPMENT.value,
+                            ModelStage.STAGING.value,
+                            ModelStage.PRODUCTION.value,
+                            ModelStage.ARCHIVED.value,
+                        ]
                         sel_stage = st.selectbox("Target Stage", stages, index=2, key=f"reg_s_{model_name}")
                     with c_p3:
                         st.write("")
@@ -223,7 +255,11 @@ def render_research_workspace(db: DatabaseManager, config: Optional[AppConfig] =
 
     with res_tabs[3]:
         st.markdown("#### Tracked Experiment Runs")
-        exp_names = sorted([d.name for d in tracker.base_dir.iterdir() if d.is_dir()]) if tracker.base_dir.exists() else []
+        exp_names = (
+            sorted([d.name for d in tracker.base_dir.iterdir() if d.is_dir()])
+            if tracker.base_dir.exists()
+            else []
+        )
         if not exp_names:
             st.info("No experiments found. Run `python scripts/train.py` to log runs.")
         else:
@@ -234,14 +270,13 @@ def render_research_workspace(db: DatabaseManager, config: Optional[AppConfig] =
                     f1_m = m_dict.get("macro_f1", m_dict.get("f1_macro"))
                     acc_m = m_dict.get("accuracy")
                     dur_label = "—"
-                    try:
+                    with suppress(Exception):
                         if r.get("start_time") and r.get("end_time"):
                             from datetime import datetime
+
                             dt_s = datetime.fromisoformat(r["start_time"])
                             dt_e = datetime.fromisoformat(r["end_time"])
                             dur_label = f"{(dt_e - dt_s).total_seconds():.2f}s"
-                    except Exception:
-                        pass
                     all_runs.append(
                         {
                             "Experiment": exp_name,

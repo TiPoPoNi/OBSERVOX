@@ -14,7 +14,7 @@ from pathlib import Path
 import pytest
 
 from observox.auth.security import hash_password, verify_password
-from observox.database.connection import SQLiteEngine, get_connection
+from observox.database.connection import get_connection
 from observox.database.repository import DatabaseManager
 
 

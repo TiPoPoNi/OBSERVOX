@@ -3,12 +3,11 @@
 from __future__ import annotations
 
 import datetime
-from typing import Any, Dict, List, Optional, Union
+from typing import Any
 import numpy as np
 from sklearn.ensemble import IsolationForest
 
 from observox.config.logging_config import get_logger
-from observox.intelligence.feature_engineering import FEATURE_NAMES
 from observox.intelligence.models.base import BaseMultimodalModel
 
 logger = get_logger("observox.intelligence.models.anomaly")

@@ -7,9 +7,8 @@ and real-time inference environments.
 
 from __future__ import annotations
 
-import os
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple, Union
+from typing import Any, Dict, List, Optional, Union
 import joblib
 import numpy as np
 import pandas as pd

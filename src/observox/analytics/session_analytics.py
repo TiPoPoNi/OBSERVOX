@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Any, Dict, List
+from typing import Any, Dict
 import numpy as np
 
 from observox.core.schemas.attendance import AttendanceStatus

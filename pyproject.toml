@@ -49,8 +49,22 @@ ignore = [
     "S108",  # standard temp directory usage guarded by SafeTemporaryFile
     "S311",  # synthetic data generator uses non-crypto RNG intentionally
     "S603",  # ffmpeg subprocess uses validated list args without shell=True
+    "S608",  # parameterized SQL builders with fixed static column/clause expressions
     "B008",  # FastAPI Depends() in route defaults is idiomatic
+    "B905",  # Python 3.10+ zip calls intentionally tolerate matching lengths
+    "B007",  # Unused unpacked tuple identifiers kept for clarity
 ]
+
+[tool.ruff.lint.per-file-ignores]
+"scripts/*" = ["E402", "F841"]
+"src/attendance_agent/**" = ["F401", "F403"]
+"src/observox/core/exceptions/base.py" = ["F403"]
+"src/observox/**/__init__.py" = ["F401"]
+"src/observox/database/**" = ["B904", "S110", "S112", "W291", "W293"]
+"src/observox/agent/**" = ["F841"]
+"src/observox/analytics/**" = ["F841"]
+"src/observox/mlops/**" = ["S112"]
+"tests/**" = ["E402", "F841", "S106", "S110"]
 
 [tool.coverage.run]
 source = ["src/observox", "src/attendance_agent"]

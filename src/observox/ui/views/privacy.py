@@ -56,7 +56,7 @@ def render_privacy_center(db: DatabaseManager, config: Optional[AppConfig] = Non
         st.markdown("#### 🔒 Technical Privacy Guarantees")
         st.markdown(
             f"""
-            <div style="background-color: {t['bg_card']}; border: 1px solid {t['border_subtle']};
+            <div style="background-color: {t["bg_card"]}; border: 1px solid {t["border_subtle"]};
                         border-radius: 8px; padding: 1.1rem; font-size: 0.87rem; line-height: 1.65;">
                 ✓ <strong>Local-First Execution:</strong> Video frames and acoustic streams stay exclusively in RAM on local hardware.<br>
                 ✓ <strong>No Facial Embeddings:</strong> Extracts bounding boxes <code>[x, y, w, h]</code> only — zero 128D/512D biometric vectors.<br>
@@ -89,14 +89,22 @@ def render_privacy_center(db: DatabaseManager, config: Optional[AppConfig] = Non
 
     with c2:
         st.markdown("#### 🗄️ Local Storage & Data Deletion Controls")
-        db_size_kb = cfg.storage.database_path.stat().st_size / 1024.0 if cfg.storage.database_path.exists() else 0.0
+        db_size_kb = (
+            cfg.storage.database_path.stat().st_size / 1024.0 if cfg.storage.database_path.exists() else 0.0
+        )
         st.caption(f"SQLite Database Path: `{cfg.storage.database_path}` ({db_size_kb:.1f} KB)")
 
         # Safe Synthetic Demo Purge
         with st.popover("🧪 Purge All Synthetic Demo Sessions", use_container_width=True):
-            st.info("Removes only synthetic sessions tagged `is_demo = 1`, leaving real classroom records untouched.")
-            confirm_demo_purge = st.checkbox("Confirm removal of synthetic demo sessions", key="chk_purge_demos")
-            if st.button("Delete Demo Sessions", type="primary", disabled=not confirm_demo_purge, key="btn_purge_demos"):
+            st.info(
+                "Removes only synthetic sessions tagged `is_demo = 1`, leaving real classroom records untouched."
+            )
+            confirm_demo_purge = st.checkbox(
+                "Confirm removal of synthetic demo sessions", key="chk_purge_demos"
+            )
+            if st.button(
+                "Delete Demo Sessions", type="primary", disabled=not confirm_demo_purge, key="btn_purge_demos"
+            ):
                 with get_connection(db.db_path) as conn:
                     cur = conn.execute("DELETE FROM sessions WHERE is_demo = 1;")
                     cnt = cur.rowcount
@@ -111,10 +119,22 @@ def render_privacy_center(db: DatabaseManager, config: Optional[AppConfig] = Non
             st.warning(
                 f"⚠️ **Irreversible Action** — Permanently deletes all sessions and cascades all records older than **{retention_days} days**."
             )
-            confirm_ret_purge = st.checkbox("I understand and confirm irreversible deletion", key="chk_confirm_purge")
-            if st.button("Execute Retention Purge", type="primary", disabled=not confirm_ret_purge, key="btn_exec_purge"):
+            confirm_ret_purge = st.checkbox(
+                "I understand and confirm irreversible deletion", key="chk_confirm_purge"
+            )
+            if st.button(
+                "Execute Retention Purge",
+                type="primary",
+                disabled=not confirm_ret_purge,
+                key="btn_exec_purge",
+            ):
                 purged = db.purge_expired_sessions(retention_days=int(retention_days))
-                db.log_audit_event("retention_purge", "session", "purge_expired", details={"retention_days": int(retention_days), "deleted": purged})
+                db.log_audit_event(
+                    "retention_purge",
+                    "session",
+                    "purge_expired",
+                    details={"retention_days": int(retention_days), "deleted": purged},
+                )
                 st.success(f"Purged {purged} expired session record(s).")
                 st.rerun()
 

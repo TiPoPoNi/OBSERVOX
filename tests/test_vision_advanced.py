@@ -14,14 +14,13 @@ from observox.vision.analytics import (
     AggregateMovementHeatmap,
     DetectionConfidenceTracker,
 )
-from observox.vision.calibration import CameraQualityAssessor, CameraQualityReport
+from observox.vision.calibration import CameraQualityAssessor
 from observox.vision.confidence import (
     enhance_lighting_clahe,
     evaluate_frame_blur,
-    evaluate_frame_lighting,
     evaluate_lighting_detailed,
 )
-from observox.vision.tracker import AnonymousFaceTracker, TrackState
+from observox.vision.tracker import AnonymousFaceTracker
 
 
 def make_raw_detection(

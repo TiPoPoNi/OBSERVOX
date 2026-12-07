@@ -13,10 +13,8 @@ Validates:
 
 from __future__ import annotations
 
-import json
 from pathlib import Path
 import numpy as np
-import pandas as pd
 import pytest
 
 from observox.core.schemas.fusion import SynchronizedWindow
@@ -27,8 +25,6 @@ from observox.intelligence.dataset import (
 )
 from observox.intelligence.evaluation import (
     analyze_classification_errors,
-    compute_confidence_intervals,
-    evaluate_anomaly_detector,
     evaluate_classifier,
 )
 from observox.intelligence.feature_engineering import (

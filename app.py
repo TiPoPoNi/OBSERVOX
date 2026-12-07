@@ -43,7 +43,7 @@ def main() -> None:
         page_title=f"OBSERVOX v{APP_VERSION} — Classroom Intelligence Platform",
         page_icon="🎓",
         layout="wide",
-        initial_sidebar_state="expanded",
+        initial_sidebar_state="auto",
     )
 
     if "observox_config" not in st.session_state:

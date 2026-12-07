@@ -6,7 +6,7 @@ responsive layouts, and reusable UI component renderers adhering to WCAG AA stan
 
 from __future__ import annotations
 
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, Optional
 import streamlit as st
 
 
@@ -102,7 +102,9 @@ PRIORITY_THEMES: Dict[str, Dict[str, str]] = {
     "Info": STATUS_COLORS["success"],
 }
 
-FONT_FAMILY = "Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif"
+FONT_FAMILY = (
+    "Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif"
+)
 FONT_MONO = "'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, Courier, monospace"
 BORDER_RADIUS_SM = "4px"
 BORDER_RADIUS_MD = "8px"
@@ -128,6 +130,7 @@ def get_theme_tokens(theme_name: Optional[str] = None) -> Dict[str, str]:
 # 2. GLOBAL CSS INJECTION
 # ==============================================================================
 
+
 def build_global_css(theme_name: Optional[str] = None) -> str:
     """Generate scoped CSS design tokens supporting both Light and Dark modes."""
     t = get_theme_tokens(theme_name)
@@ -143,14 +146,34 @@ def build_global_css(theme_name: Optional[str] = None) -> str:
             background-color: {t["bg_sidebar"]} !important;
             border-right: 1px solid {t["border_subtle"]} !important;
         }}
+        [data-testid="stSidebar"] p, [data-testid="stSidebar"] label {{
+            color: {t["text_primary"]} !important;
+        }}
         [data-testid="stHeader"] {{
             background-color: transparent !important;
+        }}
+        [data-baseweb="select"] > div, input, textarea {{
+            background-color: {t["bg_muted"]} !important;
+            color: {t["text_primary"]} !important;
+            border-color: {t["border_strong"]} !important;
+        }}
+        [data-baseweb="select"] span, [data-baseweb="select"] div {{
+            color: {t["text_primary"]} !important;
+        }}
+        [data-baseweb="select"] svg {{
+            fill: {t["text_primary"]} !important;
+            color: {t["text_primary"]} !important;
+        }}
+        [data-testid="stDataFrame"], [data-testid="stTable"] {{
+            background-color: {t["bg_card"]} !important;
+            color: {t["text_primary"]} !important;
         }}
         """
         if is_dark
         else f"""
         [data-testid="stAppViewContainer"] {{
             background-color: {t["bg_canvas"]} !important;
+            color: {t["text_primary"]} !important;
         }}
         [data-testid="stSidebar"] {{
             background-color: {t["bg_sidebar"]} !important;
@@ -241,6 +264,15 @@ div.stButton > button {{
     font-size: 0.86rem;
     padding: 0.45rem 0.95rem;
 }}
+div.stButton > button[kind="secondary"] {{
+    background-color: {t["bg_card"]} !important;
+    color: {t["text_primary"]} !important;
+    border: 1px solid {t["border_strong"]} !important;
+}}
+div.stButton > button[kind="secondary"]:hover {{
+    background-color: {t["bg_muted"]} !important;
+    border-color: {COLOR_PRIMARY} !important;
+}}
 
 /* Dataframes & Inputs */
 div[data-testid="stDataFrame"] {{
@@ -258,8 +290,16 @@ code {{
     font-size: 0.85em;
 }}
 
-/* Headings color sync for dark mode */
-h1, h2, h3, h4, h5, h6, p, label {{
+/* Headings color sync across Light & Dark mode */
+h1, h2, h3, h4, h5, h6,
+[data-testid="stMarkdownContainer"] h1,
+[data-testid="stMarkdownContainer"] h2,
+[data-testid="stMarkdownContainer"] h3,
+[data-testid="stMarkdownContainer"] h4,
+[data-testid="stMarkdownContainer"] h5,
+[data-testid="stMarkdownContainer"] h6,
+[data-testid="stHeading"] *,
+p, label {{
     color: {t["text_primary"]};
 }}
 .observox-muted {{
@@ -278,16 +318,17 @@ def inject_design_system_css() -> None:
 # 3. REUSABLE UI COMPONENT RENDERERS
 # ==============================================================================
 
+
 def render_status_badge(text: str, status: str = "neutral") -> str:
     """Generate accessible HTML pill status badge."""
     theme = STATUS_COLORS.get(status, STATUS_COLORS["neutral"])
     return (
         f'<span style="display: inline-flex; align-items: center; gap: 4px; '
-        f'padding: 3px 9px; font-size: 0.72rem; font-weight: 600; '
-        f'color: {theme["text"]}; background-color: {theme["bg"]}; '
-        f'border: 1px solid {theme["border"]}; border-radius: 9999px; '
+        f"padding: 3px 9px; font-size: 0.72rem; font-weight: 600; "
+        f"color: {theme['text']}; background-color: {theme['bg']}; "
+        f"border: 1px solid {theme['border']}; border-radius: 9999px; "
         f'line-height: 1.2; text-transform: uppercase; letter-spacing: 0.03em;">'
-        f'{text}</span>'
+        f"{text}</span>"
     )
 
 
@@ -302,14 +343,18 @@ def render_metric_card(
     """Render a clean analytics metric card honoring active Light/Dark theme."""
     t = get_theme_tokens()
     theme = STATUS_COLORS.get(delta_status, STATUS_COLORS["neutral"])
-    badge_html = f'<div style="margin-left: auto;">{render_status_badge(badge, delta_status)}</div>' if badge else ""
+    badge_html = (
+        f'<div style="margin-left: auto;">{render_status_badge(badge, delta_status)}</div>' if badge else ""
+    )
     delta_html = (
         f'<span style="color: {theme["accent"]}; font-weight: 600; font-size: 0.82rem; margin-top: 4px;">{delta}</span>'
-        if delta else ""
+        if delta
+        else ""
     )
     subtitle_html = (
         f'<div style="color: {t["text_muted"]}; font-size: 0.78rem; margin-top: 4px;">{subtitle}</div>'
-        if subtitle else ""
+        if subtitle
+        else ""
     )
 
     card_html = f"""
@@ -380,15 +425,15 @@ def render_alert_box(
 
     alert_html = f"""
     <div style="display: flex; gap: 0.85rem; align-items: flex-start;
-                background-color: {theme['bg']}; border-left: 4px solid {theme['accent']};
-                border-top: 1px solid {theme['border']}; border-right: 1px solid {theme['border']};
-                border-bottom: 1px solid {theme['border']}; border-radius: {BORDER_RADIUS_MD};
+                background-color: {theme["bg"]}; border-left: 4px solid {theme["accent"]};
+                border-top: 1px solid {theme["border"]}; border-right: 1px solid {theme["border"]};
+                border-bottom: 1px solid {theme["border"]}; border-radius: {BORDER_RADIUS_MD};
                 padding: 0.85rem 1.05rem; margin-bottom: 0.9rem;">
-        <div style="color: {theme['accent']}; font-weight: 700; font-size: 1.05rem; line-height: 1.2;">
+        <div style="color: {theme["accent"]}; font-weight: 700; font-size: 1.05rem; line-height: 1.2;">
             {icon_symbol}
         </div>
         <div style="flex: 1;">
-            <div style="font-weight: 600; font-size: 0.88rem; color: {theme['text']}; margin-bottom: 0.2rem;">
+            <div style="font-weight: 600; font-size: 0.88rem; color: {theme["text"]}; margin-bottom: 0.2rem;">
                 {title}
             </div>
             <div style="font-size: 0.84rem; color: #334155; line-height: 1.45;">
@@ -408,14 +453,14 @@ def render_empty_state(
     """Render a clean, informative empty state container."""
     t = get_theme_tokens()
     empty_html = f"""
-    <div style="text-align: center; padding: 2.5rem 1.5rem; background-color: {t['bg_card']};
-                border: 1px dashed {t['border_strong']}; border-radius: {BORDER_RADIUS_LG};
+    <div style="text-align: center; padding: 2.5rem 1.5rem; background-color: {t["bg_card"]};
+                border: 1px dashed {t["border_strong"]}; border-radius: {BORDER_RADIUS_LG};
                 margin: 1rem 0;">
         <div style="font-size: 2rem; margin-bottom: 0.5rem; opacity: 0.9;">{icon}</div>
-        <div style="font-weight: 600; font-size: 1.02rem; color: {t['text_primary']}; margin-bottom: 0.3rem;">
+        <div style="font-weight: 600; font-size: 1.02rem; color: {t["text_primary"]}; margin-bottom: 0.3rem;">
             {title}
         </div>
-        <div style="font-size: 0.86rem; color: {t['text_muted']}; max-width: 500px; margin: 0 auto;">
+        <div style="font-size: 0.86rem; color: {t["text_muted"]}; max-width: 500px; margin: 0 auto;">
             {description}
         </div>
     </div>
@@ -426,6 +471,7 @@ def render_empty_state(
 # ==============================================================================
 # 4. PLOTLY THEME CONFIGURATION
 # ==============================================================================
+
 
 def get_themed_plotly_layout(
     title: Optional[str] = None,
@@ -469,7 +515,9 @@ def get_themed_plotly_layout(
             xanchor="right",
             x=1,
             font=dict(size=11, color=t["chart_font"]),
-        ) if show_legend else dict(visible=False),
+        )
+        if show_legend
+        else dict(visible=False),
         hoverlabel=dict(
             bgcolor=t["bg_card"],
             bordercolor=t["border_subtle"],

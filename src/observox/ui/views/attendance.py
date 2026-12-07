@@ -35,7 +35,7 @@ def render_attendance_section(
     render_alert_box(
         title="Policy Notice: Observed Presence vs. Confirmed Attendance",
         message="Computer vision tracks are temporary anonymous coordinates only. Missing detections may indicate camera occlusion or "
-                "seating blind spots and are NEVER proof of absence. Instructors retain sole authority to confirm or adjust attendance records.",
+        "seating blind spots and are NEVER proof of absence. Instructors retain sole authority to confirm or adjust attendance records.",
         level="info",
         icon="ℹ️",
     )
@@ -52,12 +52,14 @@ def render_attendance_section(
 
     # 1. Executive KPIs
     total_rec = len(records)
-    present_cnt = sum(1 for r in records if _norm_status(r["status"]) in ("present", "confirmed_present", "present_confirmed"))
-    confirmed_cnt = sum(1 for r in records if r.get("is_confirmed"))
-    pending_queue_cnt = sum(
+    present_cnt = sum(
         1
         for r in records
-        if not r.get("is_confirmed") or "pending" in _norm_status(r["status"])
+        if _norm_status(r["status"]) in ("present", "confirmed_present", "present_confirmed")
+    )
+    confirmed_cnt = sum(1 for r in records if r.get("is_confirmed"))
+    pending_queue_cnt = sum(
+        1 for r in records if not r.get("is_confirmed") or "pending" in _norm_status(r["status"])
     )
     rate = (present_cnt / total_rec * 100.0) if total_rec > 0 else 0.0
 
@@ -78,11 +80,15 @@ def render_attendance_section(
     # 2. Search & Status Filtering
     f_col1, f_col2 = st.columns([2, 1])
     with f_col1:
-        search_q = st.text_input(
-            "Search Student Name, Student ID, or Track ID",
-            placeholder="e.g. Alice, DEMO-001, #P_1...",
-            key="att_search_inp",
-        ).strip().lower()
+        search_q = (
+            st.text_input(
+                "Search Student Name, Student ID, or Track ID",
+                placeholder="e.g. Alice, DEMO-001, #P_1...",
+                key="att_search_inp",
+            )
+            .strip()
+            .lower()
+        )
     with f_col2:
         status_filter = st.selectbox(
             "Filter Queue",
@@ -104,7 +110,11 @@ def render_attendance_section(
             continue
         if status_filter == "confirmed" and not r.get("is_confirmed"):
             continue
-        if status_filter == "present" and st_norm not in ("present", "confirmed_present", "present_confirmed"):
+        if status_filter == "present" and st_norm not in (
+            "present",
+            "confirmed_present",
+            "present_confirmed",
+        ):
             continue
         if status_filter == "insufficient" and "insufficient" not in st_norm:
             continue
@@ -128,7 +138,9 @@ def render_attendance_section(
                 "Roster Name": r.get("roster_name") or "— (Unmapped)",
                 "Student ID": r.get("student_id") or "—",
                 "Observed / Status": str(r["status"]).replace("_", " ").title(),
-                "Verification": f"Confirmed ({r.get('confirmed_by') or 'Instructor'})" if r.get("is_confirmed") else "Estimate Pending Review",
+                "Verification": f"Confirmed ({r.get('confirmed_by') or 'Instructor'})"
+                if r.get("is_confirmed")
+                else "Estimate Pending Review",
                 "Duration": f"{r['presence_duration_seconds']:.1f} s",
                 "Presence %": f"{r['presence_percentage']:.1f}%",
                 "Intervals": r.get("detection_intervals", 0),
@@ -190,7 +202,13 @@ def render_attendance_section(
             with c2:
                 new_status = st.selectbox(
                     "Confirmed Attendance Status",
-                    options=["Confirmed Present", "Excused", "Absent", "Insufficient Presence", "Pending Confirmation"],
+                    options=[
+                        "Confirmed Present",
+                        "Excused",
+                        "Absent",
+                        "Insufficient Presence",
+                        "Pending Confirmation",
+                    ],
                     key="corr_new_status",
                 )
             with c3:
@@ -227,15 +245,23 @@ def render_attendance_section(
                     key="map_track_sel",
                 )
             with m2:
-                curr_name = next((r.get("roster_name") or "" for r in records if r["track_id"] == sel_track), "")
-                s_name = st.text_input("Student Name", value=curr_name, placeholder="e.g. Alex Mercer", key="map_name_inp")
+                curr_name = next(
+                    (r.get("roster_name") or "" for r in records if r["track_id"] == sel_track), ""
+                )
+                s_name = st.text_input(
+                    "Student Name", value=curr_name, placeholder="e.g. Alex Mercer", key="map_name_inp"
+                )
             with m3:
                 curr_id = next((r.get("student_id") or "" for r in records if r["track_id"] == sel_track), "")
-                s_id = st.text_input("Student ID", value=curr_id, placeholder="e.g. STU-102", key="map_id_inp")
+                s_id = st.text_input(
+                    "Student ID", value=curr_id, placeholder="e.g. STU-102", key="map_id_inp"
+                )
             with m4:
                 st.write("")
                 st.write("")
-                if st.button("Save Roster Mapping", type="primary", use_container_width=True, key="btn_save_roster_map"):
+                if st.button(
+                    "Save Roster Mapping", type="primary", use_container_width=True, key="btn_save_roster_map"
+                ):
                     if not s_name.strip():
                         st.error("Student Name cannot be empty.")
                     else:
@@ -254,6 +280,7 @@ def render_attendance_section(
             try:
                 raw_bytes = roster_file.read(2 * 1024 * 1024)
                 from observox.utils.security import validate_file_magic_bytes
+
                 validate_file_magic_bytes(raw_bytes[:64], ".csv")
                 csv_text = raw_bytes.decode("utf-8")
                 if st.button("Import CSV Roster into Session", key="btn_import_roster_csv"):

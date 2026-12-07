@@ -3,14 +3,12 @@
 from __future__ import annotations
 
 import datetime
-from typing import Any, Dict, List, Optional, Union
+from typing import Any, Dict, List, Union
 import numpy as np
 from sklearn.ensemble import HistGradientBoostingClassifier, RandomForestClassifier
 from sklearn.linear_model import LogisticRegression
 
 from observox.config.logging_config import get_logger
-from observox.intelligence.dataset import ACTIVITY_PATTERN_CLASSES
-from observox.intelligence.feature_engineering import FEATURE_NAMES
 from observox.intelligence.models.base import BaseMultimodalModel
 
 logger = get_logger("observox.intelligence.models.classifiers")

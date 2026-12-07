@@ -52,7 +52,9 @@ def render_history_section(db: DatabaseManager, config: Optional[AppConfig] = No
     with f3:
         type_filt = st.selectbox("Session Type", types, key="hist_type")
     with f4:
-        text_filt = st.text_input("Search Title / ID", placeholder="Keyword...", key="hist_search").strip().lower()
+        text_filt = (
+            st.text_input("Search Title / ID", placeholder="Keyword...", key="hist_search").strip().lower()
+        )
 
     filtered = []
     for s in all_sessions:
@@ -125,9 +127,21 @@ def render_history_section(db: DatabaseManager, config: Optional[AppConfig] = No
         else:
             cc1, cc2 = st.columns(2)
             with cc1:
-                sa = st.selectbox("Baseline Session (A)", sess_ids, index=0, format_func=lambda i: id_to_label[i], key="comp_a")
+                sa = st.selectbox(
+                    "Baseline Session (A)",
+                    sess_ids,
+                    index=0,
+                    format_func=lambda i: id_to_label[i],
+                    key="comp_a",
+                )
             with cc2:
-                sb = st.selectbox("Target Session (B)", sess_ids, index=min(1, len(sess_ids) - 1), format_func=lambda i: id_to_label[i], key="comp_b")
+                sb = st.selectbox(
+                    "Target Session (B)",
+                    sess_ids,
+                    index=min(1, len(sess_ids) - 1),
+                    format_func=lambda i: id_to_label[i],
+                    key="comp_b",
+                )
 
             sum_a = generate_session_summary(db, sa)
             sum_b = generate_session_summary(db, sb)
@@ -144,16 +158,37 @@ def render_history_section(db: DatabaseManager, config: Optional[AppConfig] = No
             m = comp["metrics"]
             cm1, cm2, cm3, cm4 = st.columns(4)
             with cm1:
-                st.metric("Activity Proxy (B)", f"{m['mean_activity_score']['target']:.1f}", f"{m['mean_activity_score']['delta']:+.1f} vs A")
+                st.metric(
+                    "Activity Proxy (B)",
+                    f"{m['mean_activity_score']['target']:.1f}",
+                    f"{m['mean_activity_score']['delta']:+.1f} vs A",
+                )
             with cm2:
-                st.metric("Presence % (B)", f"{m['average_presence_percentage']['target']:.1f}%", f"{m['average_presence_percentage']['delta']:+.1f}%")
+                st.metric(
+                    "Presence % (B)",
+                    f"{m['average_presence_percentage']['target']:.1f}%",
+                    f"{m['average_presence_percentage']['delta']:+.1f}%",
+                )
             with cm3:
-                st.metric("Duration (min)", f"{m['duration_minutes']['target']:.1f}m", f"{m['duration_minutes']['delta']:+.1f}m")
+                st.metric(
+                    "Duration (min)",
+                    f"{m['duration_minutes']['target']:.1f}m",
+                    f"{m['duration_minutes']['delta']:+.1f}m",
+                )
             with cm4:
-                st.metric("Recommendations", m["recommendations_count"]["target"], f"{m['recommendations_count']['delta']:+d}")
+                st.metric(
+                    "Recommendations",
+                    m["recommendations_count"]["target"],
+                    f"{m['recommendations_count']['delta']:+d}",
+                )
 
     with tab_drill:
-        sel_drill = st.selectbox("Select Session to Inspect or Delete", sess_ids, format_func=lambda i: id_to_label[i], key="drill_sel")
+        sel_drill = st.selectbox(
+            "Select Session to Inspect or Delete",
+            sess_ids,
+            format_func=lambda i: id_to_label[i],
+            key="drill_sel",
+        )
         drill_sum = generate_session_summary(db, sel_drill)
 
         d1, d2, d3 = st.columns(3)
@@ -176,9 +211,16 @@ def render_history_section(db: DatabaseManager, config: Optional[AppConfig] = No
             )
         with d3:
             with st.popover("🗑️ Delete Session", use_container_width=True):
-                st.warning(f"Permanently delete session `{sel_drill}` and all attendance, fusion, and recommendation records.")
+                st.warning(
+                    f"Permanently delete session `{sel_drill}` and all attendance, fusion, and recommendation records."
+                )
                 confirm_del = st.checkbox("Confirm permanent deletion", key=f"chk_del_{sel_drill}")
-                if st.button("Execute Permanent Delete", type="primary", disabled=not confirm_del, key=f"btn_del_{sel_drill}"):
+                if st.button(
+                    "Execute Permanent Delete",
+                    type="primary",
+                    disabled=not confirm_del,
+                    key=f"btn_del_{sel_drill}",
+                ):
                     db.delete_session(sel_drill)
                     st.success(f"Deleted session `{sel_drill}`.")
                     st.rerun()

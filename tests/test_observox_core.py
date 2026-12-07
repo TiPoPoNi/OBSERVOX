@@ -28,7 +28,6 @@ from observox.core.events import (
     DomainEvent,
     SessionStateChanged,
     TrackingBatchRecorded,
-    RecommendationGenerated,
 )
 from observox.core.interfaces import (
     IFaceDetector,

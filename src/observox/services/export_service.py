@@ -6,13 +6,11 @@ import csv
 import io
 import json
 from pathlib import Path
-from typing import Any, Dict
 
 import pandas as pd
 
 from observox.analytics.reporting import (
     export_attendance_csv,
-    export_session_json,
     export_timeline_csv,
     generate_html_report,
 )

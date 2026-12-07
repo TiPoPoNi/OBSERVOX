@@ -32,7 +32,9 @@ class ConsentRecord:
     note: str = ""
 
 
-def enforce_sensor_consent(confirmed: bool, config: AppConfig | None = None, mode: str = "live") -> ConsentRecord:
+def enforce_sensor_consent(
+    confirmed: bool, config: AppConfig | None = None, mode: str = "live"
+) -> ConsentRecord:
     """Enforce explicit notification/consent before accessing physical classroom media."""
     cfg = config or get_config()
     if mode != "synthetic_demo" and cfg.privacy.require_explicit_consent and not confirmed:

@@ -36,7 +36,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY . .
 
 # Create required operational directories and assign ownership to appuser
-RUN mkdir -p /app/data /app/logs /app/exports /app/models && \
+RUN mkdir -p /app/data/models /app/data/sessions /app/data/samples /app/models /app/experiments /app/model_registry /app/logs /app/exports && \
     chown -R appuser:appgroup /app
 
 # Switch to non-root execution

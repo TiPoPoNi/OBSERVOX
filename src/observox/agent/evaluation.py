@@ -7,9 +7,8 @@ repetition rates, and alert fatigue without ungrounded pedagogical claims.
 from __future__ import annotations
 
 import collections
-from dataclasses import asdict, dataclass, field
-from typing import Any, Dict, List, Optional
-import numpy as np
+from dataclasses import asdict, dataclass
+from typing import Any, Dict, List
 
 from observox.agent.feedback import RecommendationFeedback
 from observox.core.schemas.recommendation import Recommendation

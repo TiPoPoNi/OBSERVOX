@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from typing import Optional
 import streamlit as st
 
 from observox.config.settings import AppConfig, get_config
@@ -110,15 +109,26 @@ def render_settings_section(db: DatabaseManager, config: AppConfig) -> AppConfig
         )
 
         st.markdown("#### ⚡ Multimodal Signal Fusion Weights")
-        w_v = st.slider("Visual Presence Weight", 0.0, 1.0, float(config.fusion.weight_visual_presence), 0.05, key="set_w_v")
-        w_a = st.slider("Audio Activity Weight", 0.0, 1.0, float(config.fusion.weight_audio_activity), 0.05, key="set_w_a")
-        w_m = st.slider("Spatial Motion Weight", 0.0, 1.0, float(config.fusion.weight_movement), 0.05, key="set_w_m")
+        w_v = st.slider(
+            "Visual Presence Weight",
+            0.0,
+            1.0,
+            float(config.fusion.weight_visual_presence),
+            0.05,
+            key="set_w_v",
+        )
+        w_a = st.slider(
+            "Audio Activity Weight", 0.0, 1.0, float(config.fusion.weight_audio_activity), 0.05, key="set_w_a"
+        )
+        w_m = st.slider(
+            "Spatial Motion Weight", 0.0, 1.0, float(config.fusion.weight_movement), 0.05, key="set_w_m"
+        )
 
         total_w = w_v + w_a + w_m
         if total_w > 0:
             st.info(
-                f"Effective Normalized Weights: Vision **{w_v/total_w:.2f}** | "
-                f"Audio **{w_a/total_w:.2f}** | Motion **{w_m/total_w:.2f}**"
+                f"Effective Normalized Weights: Vision **{w_v / total_w:.2f}** | "
+                f"Audio **{w_a / total_w:.2f}** | Motion **{w_m / total_w:.2f}**"
             )
         else:
             st.error("Validation Error: Multimodal weights cannot all be zero.")
@@ -130,7 +140,9 @@ def render_settings_section(db: DatabaseManager, config: AppConfig) -> AppConfig
             "Anomaly Detection Strategy",
             options=anom_opts,
             index=anom_opts.index(curr_anom),
-            format_func=lambda k: "Isolation Forest (Unsupervised)" if k == "isolation_forest" else "3-Sigma Heuristic",
+            format_func=lambda k: (
+                "Isolation Forest (Unsupervised)" if k == "isolation_forest" else "3-Sigma Heuristic"
+            ),
             key="set_anom_strategy",
         )
         demo_toggle = st.checkbox(
@@ -176,7 +188,13 @@ def render_settings_section(db: DatabaseManager, config: AppConfig) -> AppConfig
     st.markdown("---")
     b1, b2 = st.columns(2)
     with b1:
-        if st.button("💾 Persist Settings to Database", type="primary", use_container_width=True, disabled=bool(val_errors), key="btn_save_settings"):
+        if st.button(
+            "💾 Persist Settings to Database",
+            type="primary",
+            use_container_width=True,
+            disabled=bool(val_errors),
+            key="btn_save_settings",
+        ):
             payload = {
                 "vision": {
                     "camera_index": int(cam_idx),

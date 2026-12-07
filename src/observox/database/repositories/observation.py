@@ -3,11 +3,9 @@
 from __future__ import annotations
 
 import json
-from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 from observox.config.logging_config import get_logger
-from observox.database.connection import get_connection
 from observox.database.repositories.base import BaseRepository
 
 logger = get_logger("observox.database.repositories.observation")

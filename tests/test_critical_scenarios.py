@@ -19,26 +19,16 @@ Validates the 13 mission-critical failure scenarios required by Phase 11:
 from __future__ import annotations
 
 import concurrent.futures
-import math
 import sqlite3
-import tempfile
-import time
 from pathlib import Path
-from typing import Any, Dict, List
-import cv2
 import numpy as np
 import pandas as pd
 import pytest
 
 from observox.audio.analyzer import AudioAnalyzer
 from observox.audio.preprocessing import sanitize_audio
-from observox.config.settings import get_config
 from observox.core.exceptions.observox_exceptions import (
-    AudioProcessingError,
-    DatabaseError,
-    ObservoxError,
     ValidationError,
-    VideoSourceError,
 )
 from observox.core.schemas.fusion import SynchronizedWindow
 from observox.core.schemas.session import SessionStatus
@@ -51,7 +41,6 @@ from observox.database.repositories import (
 )
 from observox.fusion.feature_fusion import MultimodalFusionEngine
 from observox.fusion.synchronizer import MultimodalSynchronizer
-from observox.intelligence.dataset import SyntheticClassroomDatasetGenerator
 from observox.intelligence.feature_engineering import MultimodalFeaturePipeline
 from observox.intelligence.models.classifiers import MultimodalActivityClassifier
 from observox.utils.security import validate_file_magic_bytes

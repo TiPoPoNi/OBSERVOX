@@ -13,17 +13,12 @@ from observox.audio.discussion import DiscussionActivityAnalyzer
 from observox.audio.features import (
     compute_acoustic_variability,
     compute_mfcc,
-    compute_rms,
     compute_spectral_centroid,
     compute_spectral_rolloff,
-    compute_zcr,
-    extract_comprehensive_features,
 )
 from observox.audio.preprocessing import (
-    convert_to_mono,
     detect_clipping,
     estimate_noise_floor,
-    frame_audio,
     resample_audio,
     sanitize_audio,
     validate_audio_format,

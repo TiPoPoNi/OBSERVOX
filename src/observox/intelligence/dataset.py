@@ -8,7 +8,6 @@ multimodal classroom datasets for development and benchmarking.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 import numpy as np
 import pandas as pd
@@ -17,7 +16,6 @@ from sklearn.model_selection import GroupKFold, GroupShuffleSplit
 from observox.config.logging_config import get_logger
 from observox.core.schemas.fusion import SynchronizedWindow
 from observox.intelligence.feature_engineering import (
-    FEATURE_NAMES,
     MultimodalFeatureExtractor,
 )
 

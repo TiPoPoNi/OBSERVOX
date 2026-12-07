@@ -11,7 +11,6 @@ import datetime
 import enum
 import hashlib
 import json
-import os
 import shutil
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Union
@@ -165,7 +164,7 @@ class ModelRegistry:
 
         if name not in self._models:
             self._models[name] = {}
-        
+
         # If registering directly as Production, demote existing production
         if stage == ModelStage.PRODUCTION:
             for art in self._models[name].values():

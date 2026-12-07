@@ -3,13 +3,11 @@
 from __future__ import annotations
 
 import collections
-import math
 from typing import Any, Dict, List, Optional, Tuple, Union
 import numpy as np
 from scipy import stats
 from sklearn.metrics import (
     accuracy_score,
-    classification_report,
     confusion_matrix,
     precision_recall_fscore_support,
     roc_auc_score,

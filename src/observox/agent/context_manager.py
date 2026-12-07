@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
-from typing import Any, Dict, List, Optional, Set
+from typing import Any, Dict, List, Optional
 
-from observox.agent.feedback import AdaptiveFeedbackManager, RecommendationFeedback
+from observox.agent.feedback import AdaptiveFeedbackManager
 from observox.config.logging_config import get_logger
 from observox.core.schemas.fusion import WindowActivityScore
 from observox.core.schemas.recommendation import Recommendation
