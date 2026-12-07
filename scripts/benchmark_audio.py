@@ -13,7 +13,6 @@ Measures:
 
 from __future__ import annotations
 
-import math
 import sys
 import time
 import tracemalloc
@@ -28,7 +27,6 @@ sys.path.insert(0, str(PROJECT_ROOT / "src"))
 
 from observox.audio.discussion import DiscussionActivityAnalyzer
 from observox.audio.features import extract_comprehensive_features
-from observox.audio.preprocessing import sanitize_audio
 from observox.audio.quality import AudioQualityAssessor
 from observox.audio.vad import VoiceActivityDetector
 
@@ -223,6 +221,12 @@ def run_audio_benchmark() -> Dict[str, Any]:
     print(f"Comprehensive Feature Extraction Latency: {feat_lat_ms:.2f} ms per 5.0s window")
     print(f"Feature Extraction Processing Speed      : {feat_fps:.1f} windows / second ({(feat_fps * 5.0):.1f}x real-time)")
     print("=" * 96 + "\n")
+
+    results["_feature_extraction"] = {
+        "latency_per_5s_window_ms": round(feat_lat_ms, 2),
+        "windows_per_sec": round(feat_fps, 1),
+        "realtime_factor_x": round(feat_fps * 5.0, 1),
+    }
 
     return results
 

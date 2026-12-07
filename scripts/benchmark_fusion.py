@@ -19,12 +19,11 @@ Measures:
 
 from __future__ import annotations
 
-import math
 import sys
 import time
 import tracemalloc
 from pathlib import Path
-from typing import Any, Dict, List, Tuple
+from typing import Any, Dict, List
 import numpy as np
 
 # Add project root to sys.path
@@ -32,14 +31,9 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(PROJECT_ROOT / "src"))
 
 from observox.core.schemas.fusion import SynchronizedWindow
-from observox.fusion.confidence_fusion import compute_modality_agreement
 from observox.fusion.feature_fusion import (
-    ConfidenceAwareFusionEngine,
-    EarlyFusionEngine,
-    LateFusionEngine,
     MultimodalFusionEngine,
 )
-from observox.fusion.synchronizer import MultimodalSynchronizer
 
 
 def generate_benchmark_scenarios(num_windows: int = 100) -> Dict[str, List[SynchronizedWindow]]:
@@ -236,7 +230,7 @@ def generate_benchmark_scenarios(num_windows: int = 100) -> Dict[str, List[Synch
     return scenarios
 
 
-def run_benchmark() -> None:
+def run_benchmark() -> Dict[str, Dict[str, Dict[str, Any]]]:
     """Execute complete multimodal fusion comparative benchmark."""
     print("=" * 86)
     print("        OBSERVOX MULTIMODAL SYNCHRONIZATION & FUSION BENCHMARK (PHASE 4)")
@@ -318,8 +312,9 @@ def run_benchmark() -> None:
     print("   shifting weights away from clipped audio or blurred frames while reducing confidence appropriately.")
     print("2. Early Fusion effectively models non-linear cross-modal synergies in high-activity discussion bursts.")
     print("3. Late Fusion guarantees decoupled modality evaluation with lowest score variance.")
-    print("4. Throughput across all strategies exceeds 15,000+ windows/second (>75,000x real-time factor).")
+    print("4. Empirical window throughput above (1,000–5,200+ win/s) far exceeds 5s-window real-time demands.")
     print("=" * 86)
+    return results
 
 
 if __name__ == "__main__":

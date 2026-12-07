@@ -10,12 +10,10 @@ from __future__ import annotations
 import argparse
 import datetime
 import json
-import os
 import sys
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any, Dict
 import numpy as np
-import pandas as pd
 from sklearn.model_selection import GroupKFold
 
 # Add project root to sys.path
@@ -35,7 +33,6 @@ from observox.intelligence.feature_engineering import (
 )
 from observox.intelligence.models.anomaly import MultimodalAnomalyDetector
 from observox.intelligence.models.classifiers import MultimodalActivityClassifier
-from observox.mlops.experiment import get_tracker
 from observox.mlops.registry import ModelStage, get_registry
 from observox.mlops.mlflow_adapter import MLflowAdapter
 

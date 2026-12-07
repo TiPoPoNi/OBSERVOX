@@ -6,105 +6,156 @@
     "python_version": "3.11.15"
   },
   "sessions": {
-    "5m": {
-      "duration_minutes": 5.0,
-      "simulated_session_seconds": 300.0,
-      "total_wall_clock_seconds": 3.26,
-      "speedup_vs_realtime": 91.9,
-      "real_time_factor": 0.0109,
-      "effective_fps": 919.4,
-      "peak_ram_mb": 5.3,
-      "subsystems": {
-        "vision_tracking": {
-          "mean": 0.3323237667306482,
-          "p50": 0.25019999884534627,
-          "p95": 0.5366100107494276,
-          "p99": 0.7934010014287172,
-          "total_cpu_time_sec": 0.997,
-          "share_pct": 33.7
-        },
-        "audio_vad": {
-          "mean": 0.835096665105084,
-          "p50": 0.7109999933163635,
-          "p95": 1.2369799973384943,
-          "p99": 1.9446780042198928,
-          "total_cpu_time_sec": 0.05,
-          "share_pct": 1.7
-        },
-        "fusion_synchronization": {
-          "mean": 1.3211666669424933,
-          "p50": 1.0742000085883774,
-          "p95": 2.1828099961567204,
-          "p99": 2.2827759994834196,
-          "total_cpu_time_sec": 0.079,
-          "share_pct": 2.7
-        },
-        "ml_inference": {
-          "mean": 19.591358334097702,
-          "p50": 16.255400005320553,
-          "p95": 29.508774994610576,
-          "p99": 32.415304993919555,
-          "total_cpu_time_sec": 1.175,
-          "share_pct": 39.7
-        },
-        "db_persistence": {
-          "mean": 10.965913332862934,
-          "p50": 10.488499996426981,
-          "p95": 13.009059994510606,
-          "p99": 20.03503199943223,
-          "total_cpu_time_sec": 0.658,
-          "share_pct": 22.2
-        }
-      }
-    },
     "15m": {
       "duration_minutes": 15.0,
       "simulated_session_seconds": 900.0,
-      "total_wall_clock_seconds": 10.25,
-      "speedup_vs_realtime": 87.8,
-      "real_time_factor": 0.0114,
-      "effective_fps": 878.4,
+      "total_wall_clock_seconds": 20.27,
+      "speedup_vs_realtime": 44.4,
+      "real_time_factor": 0.0225,
+      "effective_fps": 444.0,
       "peak_ram_mb": 12.51,
       "subsystems": {
         "vision_tracking": {
-          "mean": 0.3412629555015074,
-          "p50": 0.2629999944474548,
-          "p95": 0.5640999886963982,
-          "p99": 0.8311049983603881,
-          "total_cpu_time_sec": 3.071,
-          "share_pct": 32.8
+          "mean": 0.7263127222217413,
+          "p50": 0.640199999907054,
+          "p95": 1.0460150004291773,
+          "p99": 2.3510459984390795,
+          "total_cpu_time_sec": 6.537,
+          "share_pct": 35.4
         },
         "audio_vad": {
-          "mean": 0.8743494449138072,
-          "p50": 0.7322000019485131,
-          "p95": 1.3678399947821163,
-          "p99": 2.0516309926460963,
-          "total_cpu_time_sec": 0.157,
+          "mean": 1.7372516666809033,
+          "p50": 1.4824000008957228,
+          "p95": 3.0248949986344047,
+          "p99": 4.848935000482026,
+          "total_cpu_time_sec": 0.313,
           "share_pct": 1.7
         },
         "fusion_synchronization": {
-          "mean": 1.4680816669068817,
-          "p50": 1.1911500041605905,
-          "p95": 2.444869999453658,
-          "p99": 2.868365996400827,
-          "total_cpu_time_sec": 0.264,
-          "share_pct": 2.8
+          "mean": 2.9678266665036466,
+          "p50": 2.7305999992677243,
+          "p95": 4.3495399984749366,
+          "p99": 5.56134000038584,
+          "total_cpu_time_sec": 0.534,
+          "share_pct": 2.9
         },
         "ml_inference": {
-          "mean": 21.90178055663839,
-          "p50": 18.2282000023406,
-          "p95": 32.7351349973469,
-          "p99": 36.24203199724439,
-          "total_cpu_time_sec": 3.942,
+          "mean": 43.69110666656424,
+          "p50": 42.032699999253964,
+          "p95": 55.69700999913035,
+          "p99": 81.69728599979862,
+          "total_cpu_time_sec": 7.864,
+          "share_pct": 42.6
+        },
+        "db_persistence": {
+          "mean": 17.775701111228653,
+          "p50": 16.818699999930686,
+          "p95": 22.373359999437515,
+          "p99": 33.72213699803982,
+          "total_cpu_time_sec": 3.2,
+          "share_pct": 17.3
+        }
+      }
+    },
+    "30m": {
+      "duration_minutes": 30.0,
+      "simulated_session_seconds": 1800.0,
+      "total_wall_clock_seconds": 37.57,
+      "speedup_vs_realtime": 47.9,
+      "real_time_factor": 0.0209,
+      "effective_fps": 479.1,
+      "peak_ram_mb": 23.45,
+      "subsystems": {
+        "vision_tracking": {
+          "mean": 0.6757079888890681,
+          "p50": 0.5954999996902188,
+          "p95": 0.9777199978998393,
+          "p99": 2.4124249974192895,
+          "total_cpu_time_sec": 12.163,
+          "share_pct": 35.7
+        },
+        "audio_vad": {
+          "mean": 1.6206030556127695,
+          "p50": 1.4329000023280969,
+          "p95": 2.591054998447363,
+          "p99": 4.175959999884072,
+          "total_cpu_time_sec": 0.583,
+          "share_pct": 1.7
+        },
+        "fusion_synchronization": {
+          "mean": 2.8003566667798117,
+          "p50": 2.51399999797286,
+          "p95": 3.855839997959265,
+          "p99": 6.773169999505626,
+          "total_cpu_time_sec": 1.008,
+          "share_pct": 3.0
+        },
+        "ml_inference": {
+          "mean": 39.81504916670625,
+          "p50": 37.49280000010913,
+          "p95": 51.368404999084305,
+          "p99": 99.15296499930268,
+          "total_cpu_time_sec": 14.333,
           "share_pct": 42.1
         },
         "db_persistence": {
-          "mean": 10.729722222701335,
-          "p50": 10.325100003683474,
-          "p95": 13.45338999744854,
-          "p99": 15.543446991359827,
-          "total_cpu_time_sec": 1.931,
-          "share_pct": 20.6
+          "mean": 16.64816666667927,
+          "p50": 16.014000000723172,
+          "p95": 21.605440002531395,
+          "p99": 27.229320999431426,
+          "total_cpu_time_sec": 5.993,
+          "share_pct": 17.6
+        }
+      }
+    },
+    "60m": {
+      "duration_minutes": 60.0,
+      "simulated_session_seconds": 3600.0,
+      "total_wall_clock_seconds": 92.17,
+      "speedup_vs_realtime": 39.1,
+      "real_time_factor": 0.0256,
+      "effective_fps": 390.6,
+      "peak_ram_mb": 45.28,
+      "subsystems": {
+        "vision_tracking": {
+          "mean": 0.8304992138779804,
+          "p50": 0.6170000015117694,
+          "p95": 1.5601250013787626,
+          "p99": 5.857758001038778,
+          "total_cpu_time_sec": 29.898,
+          "share_pct": 35.7
+        },
+        "audio_vad": {
+          "mean": 2.1086209721741196,
+          "p50": 1.5554500023426954,
+          "p95": 4.195949999484572,
+          "p99": 11.529346001589111,
+          "total_cpu_time_sec": 1.518,
+          "share_pct": 1.8
+        },
+        "fusion_synchronization": {
+          "mean": 3.5191787500631713,
+          "p50": 2.6467500010767253,
+          "p95": 7.5451450013133545,
+          "p99": 18.760341998749936,
+          "total_cpu_time_sec": 2.534,
+          "share_pct": 3.0
+        },
+        "ml_inference": {
+          "mean": 49.360248333313294,
+          "p50": 40.72479999922507,
+          "p95": 86.75777499956892,
+          "p99": 238.18591600167525,
+          "total_cpu_time_sec": 35.539,
+          "share_pct": 42.5
+        },
+        "db_persistence": {
+          "mean": 19.72579680557121,
+          "p50": 16.866550000486313,
+          "p95": 39.74929500309372,
+          "p99": 62.398191998508956,
+          "total_cpu_time_sec": 14.203,
+          "share_pct": 17.0
         }
       }
     }

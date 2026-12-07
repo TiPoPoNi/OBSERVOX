@@ -8,19 +8,16 @@ a physical webcam.
 from __future__ import annotations
 
 import sys
-import time
 from pathlib import Path
 
 # Ensure src is on sys.path
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(PROJECT_ROOT / "src"))
 
-import cv2
 import numpy as np
 
 from attendance_agent.config import get_config
-from attendance_agent.vision.capture import annotate_frame
-from attendance_agent.vision.detector import FaceBoundingBox, FaceDetectorWrapper, RawDetection
+from attendance_agent.vision.detector import FaceBoundingBox, RawDetection
 from attendance_agent.vision.tracker import AnonymousFaceTracker
 
 

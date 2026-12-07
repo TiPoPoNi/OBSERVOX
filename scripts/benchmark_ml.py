@@ -16,22 +16,18 @@ from __future__ import annotations
 
 import argparse
 import json
-import math
-import os
 import sys
 import time
 import tracemalloc
 from pathlib import Path
-from typing import Any, Dict, List, Tuple
+from typing import Any, Dict
 import numpy as np
-import pandas as pd
 
 # Add project root to sys.path
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(PROJECT_ROOT / "src"))
 
 from observox.intelligence.dataset import (
-    ACTIVITY_PATTERN_CLASSES,
     SessionSplitter,
     SyntheticClassroomDatasetGenerator,
 )

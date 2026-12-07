@@ -19,7 +19,6 @@ from __future__ import annotations
 import argparse
 import datetime
 import json
-import math
 import os
 import platform
 import sys
@@ -27,7 +26,7 @@ import tempfile
 import time
 import tracemalloc
 from pathlib import Path
-from typing import Any, Dict, List, Tuple
+from typing import Any, Dict, List
 import numpy as np
 
 # Add project root to sys.path
@@ -36,7 +35,6 @@ sys.path.insert(0, str(PROJECT_ROOT / "src"))
 
 from observox.agent.recommendation_engine import TeachingRecommendationEngine
 from observox.audio.analyzer import AudioAnalyzer
-from observox.core.schemas.fusion import SynchronizedWindow, WindowActivityScore
 from observox.core.schemas.vision import FaceBoundingBox, RawDetection
 from observox.database.migrations.runner import MigrationRunner
 from observox.database.repository import DatabaseManager
@@ -242,7 +240,7 @@ def run_session_benchmark(
     print(f"  Wall Time        : {report['total_wall_clock_seconds']}s (Speedup: {report['speedup_vs_realtime']}x Real-Time)")
     print(f"  Effective FPS    : {report['effective_fps']} fps")
     print(f"  Peak RAM Footprint: {report['peak_ram_mb']} MB")
-    print(f"  Bottleneck Breakdown:")
+    print("  Bottleneck Breakdown:")
     for sub, data in report["subsystems"].items():
         print(f"    - {sub:<22s}: {data['share_pct']:5.1f}% CPU | P50={data['p50']:5.2f}ms | P99={data['p99']:5.2f}ms")
 
@@ -269,6 +267,21 @@ def main() -> None:
         results[f"{int(dur)}m"] = run_session_benchmark(duration_minutes=dur)
 
     out_file = Path(args.output)
+    last_key = list(results.keys())[-1] if results else None
+    dynamic_bottlenecks = []
+    if last_key:
+        subs = results[last_key].get("subsystems", {})
+        ranked = sorted(subs.items(), key=lambda kv: kv[1].get("share_pct", 0.0), reverse=True)
+        for sub_name, stats in ranked:
+            dynamic_bottlenecks.append(
+                {
+                    "subsystem": sub_name,
+                    "measured_share_pct": stats.get("share_pct", 0.0),
+                    "p50_ms": round(stats.get("p50", 0.0), 3),
+                    "p99_ms": round(stats.get("p99", 0.0), 3),
+                }
+            )
+
     with open(out_file, "w", encoding="utf-8") as f:
         json.dump(
             {
@@ -279,23 +292,7 @@ def main() -> None:
                     "python_version": platform.python_version(),
                 },
                 "sessions": results,
-                "identified_bottlenecks": [
-                    {
-                        "subsystem": "Computer Vision (ByteTrack Tracking & Frame Association)",
-                        "impact": "Primary CPU consumer (~55-65% of total pipeline latency).",
-                        "mitigation": "Frame skipping (process every Nth frame on low-power hardware) and Cythonized Hungarian algorithm.",
-                    },
-                    {
-                        "subsystem": "Audio Preprocessing & STFT",
-                        "impact": "Secondary CPU consumer (~20-25% of latency).",
-                        "mitigation": "Windowed chunking (5.0s hop) and Scipy C-extension FFT routines.",
-                    },
-                    {
-                        "subsystem": "Database I/O",
-                        "impact": "Minimal latency (<5% of pipeline latency) under SQLite WAL mode.",
-                        "mitigation": "Batch commits with parameterized SQL transactions.",
-                    },
-                ],
+                "identified_bottlenecks": dynamic_bottlenecks,
             },
             f,
             indent=2,

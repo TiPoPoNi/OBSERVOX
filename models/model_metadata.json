@@ -3,72 +3,84 @@
   "model_type": "random_forest",
   "model_version": "1.0.0",
   "feature_schema_version": "1.0.0",
-  "trained_at": "2026-11-02T15:53:14.981346+00:00",
-  "training_sessions_count": 6,
-  "training_windows_count": 120,
-  "validation_windows_count": 40,
-  "test_windows_count": 40,
+  "trained_at": "2026-12-07T04:51:58.163328+00:00",
+  "training_sessions_count": 16,
+  "training_windows_count": 640,
+  "validation_windows_count": 160,
+  "test_windows_count": 200,
   "cross_validation_results": {
     "logistic_regression": {
       "model_type": "logistic_regression",
-      "cv_mean_accuracy": 0.6667,
-      "cv_std_accuracy": 0.2239,
-      "cv_mean_macro_f1": 0.4861,
-      "cv_std_macro_f1": 0.2638,
+      "cv_mean_accuracy": 0.9496,
+      "cv_std_accuracy": 0.0102,
+      "cv_mean_macro_f1": 0.8722,
+      "cv_std_macro_f1": 0.0405,
       "fold_accuracies": [
-        0.575,
-        0.45,
-        0.975
+        0.9563,
+        0.9583,
+        0.9417,
+        0.9583,
+        0.9333
       ],
       "fold_macro_f1s": [
-        0.5726,
-        0.1286,
-        0.7571
+        0.8215,
+        0.934,
+        0.8563,
+        0.8467,
+        0.9024
       ]
     },
     "random_forest": {
       "model_type": "random_forest",
-      "cv_mean_accuracy": 0.6917,
-      "cv_std_accuracy": 0.2183,
-      "cv_mean_macro_f1": 0.4273,
-      "cv_std_macro_f1": 0.2755,
+      "cv_mean_accuracy": 0.9588,
+      "cv_std_accuracy": 0.008,
+      "cv_mean_macro_f1": 0.8916,
+      "cv_std_macro_f1": 0.0221,
       "fold_accuracies": [
-        0.55,
-        0.525,
-        1.0
+        0.9688,
+        0.9667,
+        0.95,
+        0.9583,
+        0.95
       ],
       "fold_macro_f1s": [
-        0.3395,
-        0.1424,
-        0.8
+        0.8697,
+        0.9025,
+        0.9178,
+        0.8611,
+        0.9067
       ]
     },
     "gradient_boosting": {
       "model_type": "gradient_boosting",
-      "cv_mean_accuracy": 0.575,
-      "cv_std_accuracy": 0.1871,
-      "cv_mean_macro_f1": 0.291,
-      "cv_std_macro_f1": 0.1476,
+      "cv_mean_accuracy": 0.9683,
+      "cv_std_accuracy": 0.0122,
+      "cv_mean_macro_f1": 0.9132,
+      "cv_std_macro_f1": 0.0357,
       "fold_accuracies": [
-        0.525,
-        0.375,
-        0.825
+        0.975,
+        0.9833,
+        0.9583,
+        0.975,
+        0.95
       ],
       "fold_macro_f1s": [
-        0.2851,
-        0.1132,
-        0.4746
+        0.9211,
+        0.9438,
+        0.9443,
+        0.8469,
+        0.9097
       ]
     }
   },
   "validation_metrics": {
-    "accuracy": 0.9,
-    "macro_precision": 0.7,
-    "macro_recall": 0.8824,
-    "macro_f1": 0.7174,
-    "weighted_precision": 0.9542,
-    "weighted_recall": 0.9,
-    "weighted_f1": 0.9133,
+    "accuracy": 0.9812,
+    "macro_precision": 0.9846,
+    "macro_recall": 0.986,
+    "macro_f1": 0.9848,
+    "weighted_precision": 0.9827,
+    "weighted_recall": 0.9812,
+    "weighted_f1": 0.9814,
     "classes": [
       "break_or_transition",
       "empty_or_inactive",
@@ -79,79 +91,79 @@
     "per_class": {
       "break_or_transition": {
         "precision": 1.0,
-        "recall": 0.9118,
-        "f1": 0.9538,
-        "support": 34
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 3
       },
       "empty_or_inactive": {
-        "precision": 0.6667,
+        "precision": 1.0,
         "recall": 1.0,
-        "f1": 0.8,
-        "support": 2
+        "f1": 1.0,
+        "support": 8
       },
       "interactive_discussion": {
-        "precision": 0.5,
-        "recall": 1.0,
-        "f1": 0.6667,
-        "support": 1
+        "precision": 1.0,
+        "recall": 0.9872,
+        "f1": 0.9935,
+        "support": 78
       },
       "lecture_presentation": {
-        "precision": 1.0,
-        "recall": 0.5,
-        "f1": 0.6667,
-        "support": 2
+        "precision": 0.9231,
+        "recall": 1.0,
+        "f1": 0.96,
+        "support": 36
       },
       "quiet_study_or_work": {
-        "precision": 0.3333,
-        "recall": 1.0,
-        "f1": 0.5,
-        "support": 1
+        "precision": 1.0,
+        "recall": 0.9429,
+        "f1": 0.9706,
+        "support": 35
       }
     },
     "confusion_matrix": [
       [
-        31,
-        1,
+        3,
         0,
         0,
-        2
+        0,
+        0
       ],
       [
+        0,
+        8,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        77,
+        1,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        36,
+        0
+      ],
+      [
+        0,
+        0,
         0,
         2,
-        0,
-        0,
-        0
-      ],
-      [
-        0,
-        0,
-        1,
-        0,
-        0
-      ],
-      [
-        0,
-        0,
-        1,
-        1,
-        0
-      ],
-      [
-        0,
-        0,
-        0,
-        0,
-        1
+        33
       ]
     ],
     "confusion_matrix_normalized": [
       [
-        0.9118,
-        0.0294,
+        1.0,
         0.0,
         0.0,
-        0.0588
+        0.0,
+        0.0
       ],
       [
         0.0,
@@ -163,37 +175,37 @@
       [
         0.0,
         0.0,
+        0.9872,
+        0.0128,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
         1.0,
-        0.0,
-        0.0
-      ],
-      [
-        0.0,
-        0.0,
-        0.5,
-        0.5,
         0.0
       ],
       [
         0.0,
         0.0,
         0.0,
-        0.0,
-        1.0
+        0.0571,
+        0.9429
       ]
     ],
-    "roc_auc_ovr": 0.9368,
-    "brier_score": 0.3415,
-    "expected_calibration_error": 0.3344
+    "roc_auc_ovr": 0.9993,
+    "brier_score": 0.0376,
+    "expected_calibration_error": 0.0279
   },
   "test_metrics": {
-    "accuracy": 1.0,
-    "macro_precision": 0.6,
-    "macro_recall": 0.6,
-    "macro_f1": 0.6,
-    "weighted_precision": 1.0,
-    "weighted_recall": 1.0,
-    "weighted_f1": 1.0,
+    "accuracy": 0.965,
+    "macro_precision": 0.9732,
+    "macro_recall": 0.9571,
+    "macro_f1": 0.9642,
+    "weighted_precision": 0.9664,
+    "weighted_recall": 0.965,
+    "weighted_f1": 0.9651,
     "classes": [
       "break_or_transition",
       "empty_or_inactive",
@@ -203,53 +215,39 @@
     ],
     "per_class": {
       "break_or_transition": {
-        "precision": 0.0,
-        "recall": 0.0,
-        "f1": 0.0,
-        "support": 0
+        "precision": 1.0,
+        "recall": 0.9524,
+        "f1": 0.9756,
+        "support": 42
       },
       "empty_or_inactive": {
         "precision": 1.0,
-        "recall": 1.0,
-        "f1": 1.0,
-        "support": 4
+        "recall": 0.9,
+        "f1": 0.9474,
+        "support": 10
       },
       "interactive_discussion": {
-        "precision": 1.0,
-        "recall": 1.0,
-        "f1": 1.0,
-        "support": 2
+        "precision": 0.9429,
+        "recall": 0.9565,
+        "f1": 0.9496,
+        "support": 69
       },
       "lecture_presentation": {
-        "precision": 1.0,
+        "precision": 0.9231,
         "recall": 1.0,
-        "f1": 1.0,
-        "support": 34
+        "f1": 0.96,
+        "support": 36
       },
       "quiet_study_or_work": {
-        "precision": 0.0,
-        "recall": 0.0,
-        "f1": 0.0,
-        "support": 0
+        "precision": 1.0,
+        "recall": 0.9767,
+        "f1": 0.9882,
+        "support": 43
       }
     },
     "confusion_matrix": [
       [
-        0,
-        0,
-        0,
-        0,
-        0
-      ],
-      [
-        0,
-        4,
-        0,
-        0,
-        0
-      ],
-      [
-        0,
+        40,
         0,
         2,
         0,
@@ -257,82 +255,96 @@
       ],
       [
         0,
+        9,
+        1,
+        0,
+        0
+      ],
+      [
         0,
         0,
-        34,
+        66,
+        3,
         0
       ],
       [
         0,
         0,
         0,
-        0,
+        36,
         0
+      ],
+      [
+        0,
+        0,
+        1,
+        0,
+        42
       ]
     ],
     "confusion_matrix_normalized": [
       [
+        0.9524,
         0.0,
-        0.0,
-        0.0,
+        0.0476,
         0.0,
         0.0
       ],
       [
+        0.0,
+        0.9,
+        0.1,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.9565,
+        0.0435,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
         0.0,
         1.0,
-        0.0,
-        0.0,
         0.0
       ],
       [
         0.0,
         0.0,
-        1.0,
+        0.0233,
         0.0,
-        0.0
-      ],
-      [
-        0.0,
-        0.0,
-        0.0,
-        1.0,
-        0.0
-      ],
-      [
-        0.0,
-        0.0,
-        0.0,
-        0.0,
-        0.0
+        0.9767
       ]
     ],
-    "roc_auc_ovr": NaN,
-    "brier_score": 0.0106,
-    "expected_calibration_error": 0.0565
+    "roc_auc_ovr": 0.9896,
+    "brier_score": 0.0425,
+    "expected_calibration_error": 0.022
   },
   "feature_importances": {
-    "vis_quality_score": 0.1516,
-    "vis_face_count": 0.1,
-    "aud_vad_confidence": 0.0804,
-    "mod_vis_aud_interaction": 0.0783,
-    "vis_presence_ratio": 0.0696,
-    "vis_movement_level": 0.0693,
-    "mod_agreement": 0.0602,
-    "rolling_mean_activity_3": 0.06,
-    "vis_det_confidence": 0.0584,
-    "aud_activity_ratio": 0.0579,
-    "aud_rms_energy": 0.048,
-    "delta_vis_presence": 0.04,
-    "aud_silence_ratio": 0.0378,
-    "aud_zero_crossing_rate": 0.0292,
-    "aud_snr_db": 0.0157,
-    "has_visual": 0.0115,
-    "aud_clipping_ratio": 0.008,
-    "delta_aud_activity": 0.0075,
-    "vis_track_continuity": 0.0059,
-    "delta_movement": 0.0057,
-    "vis_frame_count": 0.005,
+    "vis_quality_score": 0.1596,
+    "aud_vad_confidence": 0.1223,
+    "vis_movement_level": 0.1139,
+    "aud_silence_ratio": 0.0829,
+    "vis_presence_ratio": 0.0596,
+    "mod_vis_aud_interaction": 0.0581,
+    "aud_activity_ratio": 0.0572,
+    "aud_rms_energy": 0.0545,
+    "vis_face_count": 0.053,
+    "mod_agreement": 0.0513,
+    "aud_zero_crossing_rate": 0.0447,
+    "vis_det_confidence": 0.0373,
+    "vis_frame_count": 0.0253,
+    "rolling_mean_activity_3": 0.0242,
+    "vis_track_continuity": 0.0176,
+    "aud_snr_db": 0.0109,
+    "has_visual": 0.0073,
+    "delta_movement": 0.0069,
+    "delta_aud_activity": 0.0054,
+    "delta_vis_presence": 0.0048,
+    "aud_clipping_ratio": 0.0032,
     "has_audio": 0.0
   },
   "feature_names": [

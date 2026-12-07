@@ -29,7 +29,7 @@ sys.path.insert(0, str(PROJECT_ROOT / "src"))
 
 from observox.config.settings import get_config
 from observox.core.schemas.vision import FaceBoundingBox, RawDetection
-from observox.vision.confidence import enhance_lighting_clahe, evaluate_frame_blur
+from observox.vision.confidence import enhance_lighting_clahe
 from observox.vision.detector import FaceDetectorWrapper
 from observox.vision.tracker import AnonymousFaceTracker
 
