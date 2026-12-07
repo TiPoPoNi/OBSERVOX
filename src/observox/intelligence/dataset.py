@@ -307,7 +307,7 @@ class SyntheticClassroomDatasetGenerator:
             feat_df = self.extractor.extract_from_session_sequence(raw_wins)
 
             for w_idx, (win, pattern, is_anomaly) in enumerate(sess_windows):
-                row = feat_df.iloc[w_idx].to_dict()
+                row: Dict[str, Any] = {str(k): v for k, v in feat_df.iloc[w_idx].to_dict().items()}
                 row["session_id"] = sess_id
                 row["window_index"] = win.window_index
                 row["window_start"] = win.window_start

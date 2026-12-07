@@ -85,7 +85,10 @@ class FaceDetectorWrapper:
             self.auto_enhance_lighting,
         )
 
-        base_options = mp_python.BaseOptions(model_asset_path=str(self.model_path))
+        base_options = mp_python.BaseOptions(
+            model_asset_path=str(self.model_path),
+            delegate=mp_python.BaseOptions.Delegate.CPU,
+        )
         options = vision.FaceDetectorOptions(
             base_options=base_options,
             min_detection_confidence=self.min_confidence,
