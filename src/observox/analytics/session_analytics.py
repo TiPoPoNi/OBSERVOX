@@ -83,19 +83,32 @@ def generate_session_summary(db: DatabaseManager, session_id: str) -> Dict[str, 
     duration = session.get("duration_seconds")
     duration_val = float(duration) if duration is not None else 0.0
 
+    from observox.database.connection import get_current_iso_timestamp
+
+    def _is_present(st_val: Any) -> bool:
+        norm = str(st_val or "").strip().lower().replace(" ", "_")
+        return norm in ("present", "confirmed_present", "present_confirmed")
+
+    confirmed_count = sum(1 for r in attendance_records if r.get("is_confirmed"))
+    present_count_ci = sum(1 for r in attendance_records if _is_present(r.get("status")))
+
     return {
         "session_id": session_id,
         "title": session["title"],
+        "subject": session.get("subject", "General"),
+        "is_demo": bool(session.get("is_demo", False)),
         "status": session["status"],
         "session_type": session.get("session_type", "lecture"),
         "instructor_id": session.get("instructor_id", "default_instructor"),
         "start_time": session["start_time"],
         "end_time": session.get("end_time"),
+        "report_generated_at": get_current_iso_timestamp(),
         "duration_seconds": duration_val,
         "duration_minutes": round(duration_val / 60.0, 1),
         "attendance": {
             "total_participants": total_participants,
-            "present": present_count,
+            "present": present_count_ci or present_count,
+            "confirmed": confirmed_count,
             "insufficient": insufficient_count,
             "pending": pending_count,
             "not_detected": not_detected_count,

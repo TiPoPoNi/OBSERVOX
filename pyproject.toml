@@ -1,0 +1,57 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "multimodal-attendance-agent"
+version = "2.0.0"
+description = "Privacy-first multimodal classroom intelligence platform with computer vision, acoustic analytics, explainable AI, teacher-assisted attendance, and local-first processing."
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.11"
+keywords = [
+    "multimodal-ai",
+    "computer-vision",
+    "signal-processing",
+    "edtech",
+    "privacy-first",
+    "streamlit",
+    "mediapipe",
+    "sqlite",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Education",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+addopts = "-ra"
+
+[tool.ruff]
+target-version = "py311"
+line-length = 110
+src = ["src", "tests", "scripts"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "B", "S"]
+ignore = [
+    "E501",  # line length handled conservatively
+    "S101",  # assert allowed in tests and invariant checks
+    "S104",  # explicit 0.0.0.0 bind documented for container entrypoint
+    "S105",  # hardcoded token field names/enums in test & schema code
+    "S108",  # standard temp directory usage guarded by SafeTemporaryFile
+    "S311",  # synthetic data generator uses non-crypto RNG intentionally
+    "S603",  # ffmpeg subprocess uses validated list args without shell=True
+    "B008",  # FastAPI Depends() in route defaults is idiomatic
+]
+
+[tool.coverage.run]
+source = ["src/observox", "src/attendance_agent"]
+omit = ["*/__pycache__/*"]

@@ -7,7 +7,7 @@ import re
 from contextlib import contextmanager
 from pathlib import Path
 from tempfile import NamedTemporaryFile
-from typing import Generator, Optional, Union
+from typing import Any, Generator, Optional, Union
 
 from observox.config.logging_config import get_logger
 from observox.core.exceptions import ValidationError
@@ -178,4 +178,43 @@ def SafeTemporaryFile(
         yield tmp_path
     finally:
         tmp_path.unlink(missing_ok=True)
+
+
+def save_uploaded_file_chunked(
+    uploaded_file: Any,
+    target_path: Path,
+    file_extension: str,
+    max_bytes: int,
+    chunk_size: int = 1024 * 1024,
+) -> int:
+    """Stream an uploaded file to target_path in fixed chunks while enforcing size and magic-byte rules.
+
+    Avoids loading huge media uploads completely into memory at once.
+    """
+    declared_size = getattr(uploaded_file, "size", None)
+    if isinstance(declared_size, int) and declared_size > max_bytes:
+        validate_file_size(declared_size, max_bytes)
+
+    if hasattr(uploaded_file, "seek"):
+        uploaded_file.seek(0)
+
+    total_written = 0
+    first_chunk = b""
+
+    with open(target_path, "wb") as out_f:
+        while True:
+            chunk = uploaded_file.read(chunk_size)
+            if not chunk:
+                break
+            if not first_chunk:
+                first_chunk = chunk[:64]
+                validate_file_magic_bytes(first_chunk, file_extension)
+            total_written += len(chunk)
+            if total_written > max_bytes:
+                validate_file_size(total_written, max_bytes)
+            out_f.write(chunk)
+
+    if total_written == 0:
+        raise ValidationError("Uploaded file is empty (0 bytes).")
+    return total_written
 

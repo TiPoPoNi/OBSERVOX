@@ -53,11 +53,13 @@ class MigrationRunner:
         from observox.database.migrations.versions import (
             v001_initial_schema as m1,
             v002_phase8_extensions as m2,
+            v003_v2_upgrades as m3,
         )
 
         migrations = [
             {"version": m1.VERSION, "name": m1.NAME, "module": m1},
             {"version": m2.VERSION, "name": m2.NAME, "module": m2},
+            {"version": m3.VERSION, "name": m3.NAME, "module": m3},
         ]
         return sorted(migrations, key=lambda m: m["version"])
 

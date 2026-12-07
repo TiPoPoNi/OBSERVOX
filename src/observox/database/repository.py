@@ -72,14 +72,41 @@ class DatabaseManager:
         session_type: str = "lecture",
         owner_id: str = "guest_instructor",
         settings: Optional[Dict[str, Any]] = None,
+        subject: str = "General",
+        is_demo: bool = False,
     ) -> Dict[str, Any]:
-        return self.sessions.create_session(session_id, title, session_type, owner_id, settings)
+        return self.sessions.create_session(
+            session_id,
+            title,
+            session_type,
+            owner_id,
+            settings,
+            subject=subject,
+            is_demo=is_demo,
+        )
 
     def get_session(self, session_id: str) -> Optional[Dict[str, Any]]:
         return self.sessions.get_session(session_id)
 
-    def list_sessions(self, limit: int = 50, offset: int = 0) -> List[Dict[str, Any]]:
-        return self.sessions.list_sessions(limit=limit, offset=offset)
+    def list_sessions(
+        self,
+        limit: int = 50,
+        offset: int = 0,
+        status: Optional[str] = None,
+        session_type: Optional[str] = None,
+        owner_id: Optional[str] = None,
+        is_demo: Optional[bool] = None,
+        subject: Optional[str] = None,
+    ) -> List[Dict[str, Any]]:
+        return self.sessions.list_sessions(
+            limit=limit,
+            offset=offset,
+            status=status,
+            session_type=session_type,
+            owner_id=owner_id,
+            is_demo=is_demo,
+            subject=subject,
+        )
 
     def get_recent_sessions(self, limit: int = 50) -> List[Dict[str, Any]]:
         return self.sessions.get_recent_sessions(limit)
@@ -253,3 +280,94 @@ class DatabaseManager:
             ip_address=ip_address,
             status=status,
         )
+
+    # --- Version 2.0 Extensions: Confirmations, Corrections & Persisted Settings ---
+
+    def confirm_or_correct_attendance(
+        self,
+        session_id: str,
+        track_id: int,
+        new_status: str,
+        reason: str = "Instructor confirmation",
+        corrected_by: str = "instructor",
+    ) -> Dict[str, Any]:
+        corr = self.attendance.confirm_or_correct_attendance(
+            session_id=session_id,
+            track_id=track_id,
+            new_status=new_status,
+            reason=reason,
+            corrected_by=corrected_by,
+        )
+        self.log_audit_event(
+            event_type="attendance_corrected",
+            entity_type="attendance",
+            entity_id=session_id,
+            actor_id=corrected_by,
+            action="confirm_or_correct",
+            details={
+                "track_id": track_id,
+                "previous_status": corr["previous_status"],
+                "new_status": new_status,
+                "reason": reason,
+            },
+        )
+        return corr
+
+    def get_attendance_corrections(self, session_id: str) -> List[Dict[str, Any]]:
+        return self.attendance.get_attendance_corrections(session_id)
+
+    def import_roster_csv(self, session_id: str, csv_content: str) -> int:
+        count = self.attendance.import_roster_csv(session_id, csv_content)
+        if count > 0:
+            self.log_audit_event(
+                event_type="roster_imported",
+                entity_type="attendance",
+                entity_id=session_id,
+                action="import_csv",
+                details={"mapped_count": count},
+            )
+        return count
+
+    def save_setting(self, key: str, value: Any) -> None:
+        import json
+        from observox.database.connection import get_connection, get_current_iso_timestamp
+
+        now = get_current_iso_timestamp()
+        val_json = json.dumps(value)
+        with get_connection(self.db_path) as conn:
+            conn.execute(
+                """
+                INSERT INTO app_settings (key, value_json, updated_at)
+                VALUES (?, ?, ?)
+                ON CONFLICT(key) DO UPDATE SET
+                    value_json = excluded.value_json,
+                    updated_at = excluded.updated_at;
+                """,
+                (key, val_json, now),
+            )
+
+    def load_settings(self) -> Dict[str, Any]:
+        import json
+        from observox.database.connection import get_connection
+
+        results: Dict[str, Any] = {}
+        with get_connection(self.db_path) as conn:
+            rows = conn.execute("SELECT key, value_json FROM app_settings;").fetchall()
+            for r in rows:
+                try:
+                    results[r["key"]] = json.loads(r["value_json"])
+                except Exception:
+                    continue
+        return results
+
+    def reset_settings(self) -> None:
+        from observox.database.connection import get_connection
+
+        with get_connection(self.db_path) as conn:
+            conn.execute("DELETE FROM app_settings;")
+
+    def ping(self) -> float:
+        """Check SQLite database connectivity and return query latency in milliseconds."""
+        from observox.database.connection import SQLiteEngine
+
+        return SQLiteEngine(self.db_path).ping()

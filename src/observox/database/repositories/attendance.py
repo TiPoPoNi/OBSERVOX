@@ -1,11 +1,12 @@
-"""Attendance Repository handling participant rosters, presence records, and CSV exports."""
+"""Attendance Repository handling participant rosters, presence records, confirmations, corrections, and CSV exports."""
 
 from __future__ import annotations
 
 import csv
-from datetime import datetime, timezone
+import io
 from pathlib import Path
 from typing import Any, Dict, List, Optional
+import uuid
 
 from observox.config.logging_config import get_logger
 from observox.database.connection import get_connection, get_current_iso_timestamp
@@ -15,7 +16,7 @@ logger = get_logger("observox.database.repositories.attendance")
 
 
 class AttendanceRepository(BaseRepository):
-    """Repository handling participant mappings and attendance records."""
+    """Repository handling participant mappings, confirmations, corrections, and attendance records."""
 
     def map_roster_participant(
         self,
@@ -38,8 +39,12 @@ class AttendanceRepository(BaseRepository):
         params = (session_id, track_id, roster_name, student_id, notes, now)
 
         with get_connection(self.db_path) as conn:
-            cursor = conn.execute(query, params)
-            participant_id = cursor.lastrowid
+            conn.execute(query, params)
+            row = conn.execute(
+                "SELECT id FROM participants WHERE session_id = ? AND track_id = ?;",
+                (session_id, track_id),
+            ).fetchone()
+            participant_id = row["id"] if row else 0
 
             # Associate with existing attendance record if present
             conn.execute(
@@ -52,7 +57,45 @@ class AttendanceRepository(BaseRepository):
             )
 
         logger.info("Mapped track %d in session %s to '%s'", track_id, session_id, roster_name)
-        return participant_id or 0
+        return int(participant_id or 0)
+
+    def import_roster_csv(self, session_id: str, csv_content: str) -> int:
+        """Import manual roster entries from CSV text (columns: track_id, roster_name, student_id, notes).
+
+        Returns:
+            int: Number of roster entries mapped.
+        """
+        if not csv_content.strip():
+            return 0
+        reader = csv.DictReader(io.StringIO(csv_content))
+        mapped_count = 0
+        existing_records = self.get_attendance_records(session_id)
+        existing_tracks = [r["track_id"] for r in existing_records]
+
+        for idx, row in enumerate(reader):
+            norm = {str(k).strip().lower(): (str(v).strip() if v is not None else "") for k, v in row.items() if k}
+            name = norm.get("roster_name") or norm.get("student_name") or norm.get("name") or ""
+            if not name:
+                continue
+            stu_id = norm.get("student_id") or norm.get("id") or None
+            notes = norm.get("notes") or "Imported via CSV roster"
+            raw_tid = norm.get("track_id")
+            if raw_tid and raw_tid.lstrip("#Pp_").isdigit():
+                tid = int(raw_tid.lstrip("#Pp_"))
+            elif idx < len(existing_tracks):
+                tid = existing_tracks[idx]
+            else:
+                tid = (max(existing_tracks) + idx + 1) if existing_tracks else (idx + 1)
+
+            self.map_roster_participant(
+                session_id=session_id,
+                track_id=tid,
+                roster_name=name,
+                student_id=stu_id,
+                notes=notes,
+            )
+            mapped_count += 1
+        return mapped_count
 
     def get_participants(self, session_id: str) -> List[Dict[str, Any]]:
         """Get all participant mappings for a session."""
@@ -131,15 +174,87 @@ class AttendanceRepository(BaseRepository):
             detection_intervals=detection_count,
         )
 
+    def confirm_or_correct_attendance(
+        self,
+        session_id: str,
+        track_id: int,
+        new_status: str,
+        reason: str = "Instructor confirmation",
+        corrected_by: str = "instructor",
+    ) -> Dict[str, Any]:
+        """Confirm or manually override an observed attendance record, logging an immutable audit correction."""
+        now = get_current_iso_timestamp()
+        corr_id = f"corr-{uuid.uuid4().hex[:12]}"
+
+        with get_connection(self.db_path) as conn:
+            existing = conn.execute(
+                "SELECT status FROM attendance_records WHERE session_id = ? AND track_id = ?;",
+                (session_id, track_id),
+            ).fetchone()
+
+            if existing is None:
+                raise ValueError(f"Attendance record for track #{track_id} in session '{session_id}' not found.")
+
+            prev_status = existing["status"]
+
+            conn.execute(
+                """
+                UPDATE attendance_records
+                SET status = ?, is_confirmed = 1, confirmed_by = ?, confirmed_at = ?, updated_at = ?
+                WHERE session_id = ? AND track_id = ?;
+                """,
+                (new_status, corrected_by, now, now, session_id, track_id),
+            )
+
+            conn.execute(
+                """
+                INSERT INTO attendance_corrections (
+                    id, session_id, track_id, previous_status, new_status, reason, corrected_by, created_at
+                )
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?);
+                """,
+                (corr_id, session_id, track_id, prev_status, new_status, reason, corrected_by, now),
+            )
+
+        logger.info(
+            "Confirmed/corrected track #%d in %s: '%s' -> '%s' by %s",
+            track_id,
+            session_id,
+            prev_status,
+            new_status,
+            corrected_by,
+        )
+        return {
+            "id": corr_id,
+            "session_id": session_id,
+            "track_id": track_id,
+            "previous_status": prev_status,
+            "new_status": new_status,
+            "reason": reason,
+            "corrected_by": corrected_by,
+            "created_at": now,
+        }
+
+    def get_attendance_corrections(self, session_id: str) -> List[Dict[str, Any]]:
+        """Retrieve manual attendance correction audit history for a session."""
+        query = """
+            SELECT c.*, p.roster_name, p.student_id
+            FROM attendance_corrections c
+            LEFT JOIN participants p ON c.session_id = p.session_id AND c.track_id = p.track_id
+            WHERE c.session_id = ?
+            ORDER BY c.created_at DESC;
+        """
+        return self.fetch_all(query, (session_id,))
+
     def get_attendance_records(
         self,
         session_id: str,
         limit: Optional[int] = None,
         offset: Optional[int] = None,
     ) -> List[Dict[str, Any]]:
-        """Retrieve attendance records joined with participant roster info."""
+        """Retrieve attendance records joined with participant roster and confirmation info."""
         query = """
-            SELECT 
+            SELECT
                 a.id,
                 a.session_id,
                 a.track_id,
@@ -149,6 +264,9 @@ class AttendanceRepository(BaseRepository):
                 a.presence_duration_seconds,
                 a.presence_percentage,
                 a.detection_intervals,
+                COALESCE(a.is_confirmed, 0) AS is_confirmed,
+                a.confirmed_by,
+                a.confirmed_at,
                 a.created_at,
                 a.updated_at,
                 p.roster_name,
@@ -175,12 +293,17 @@ class AttendanceRepository(BaseRepository):
         return int(row["count"]) if row else 0
 
     def get_attendance_summary(self, session_id: str) -> Dict[str, Any]:
-        """Compute aggregated attendance metrics for a session."""
+        """Compute aggregated attendance metrics for a session (case-insensitive status matching)."""
         records = self.get_attendance_records(session_id)
         total = len(records)
-        present = sum(1 for r in records if r["status"] == "present")
-        insufficient = sum(1 for r in records if r["status"] == "insufficient_presence")
-        pending = sum(1 for r in records if r["status"] == "pending_confirmation")
+
+        def _norm(s: Any) -> str:
+            return str(s or "").strip().lower().replace(" ", "_")
+
+        present = sum(1 for r in records if _norm(r["status"]) in ("present", "confirmed_present", "present_confirmed"))
+        insufficient = sum(1 for r in records if "insufficient" in _norm(r["status"]))
+        pending = sum(1 for r in records if "pending" in _norm(r["status"]))
+        confirmed = sum(1 for r in records if r.get("is_confirmed"))
         avg_presence = round(sum(r["presence_percentage"] for r in records) / total, 1) if total > 0 else 0.0
 
         return {
@@ -189,6 +312,7 @@ class AttendanceRepository(BaseRepository):
             "present_count": present,
             "insufficient_count": insufficient,
             "pending_count": pending,
+            "confirmed_count": confirmed,
             "average_presence_percentage": avg_presence,
             "records": records,
         }
@@ -211,6 +335,8 @@ class AttendanceRepository(BaseRepository):
                 "Roster Name",
                 "Student ID",
                 "Status",
+                "Teacher Confirmed",
+                "Confirmed By",
                 "First Seen (s)",
                 "Last Seen (s)",
                 "Presence Duration (s)",
@@ -224,6 +350,8 @@ class AttendanceRepository(BaseRepository):
                     r.get("roster_name") or f"Anonymous Track #{r['track_id']}",
                     r.get("student_id") or "N/A",
                     r["status"],
+                    "Yes" if r.get("is_confirmed") else "No",
+                    r.get("confirmed_by") or "—",
                     f"{r.get('first_seen', 0.0):.1f}" if r.get("first_seen") is not None else "0.0",
                     f"{r.get('last_seen', 0.0):.1f}" if r.get("last_seen") is not None else "0.0",
                     f"{r.get('presence_duration_seconds', 0.0):.1f}",
@@ -234,4 +362,3 @@ class AttendanceRepository(BaseRepository):
 
         logger.info("Exported %d attendance records to %s", len(records), out_path)
         return out_path
-

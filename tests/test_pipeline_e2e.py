@@ -9,6 +9,7 @@ relational persistence, and export artifact generation.
 from __future__ import annotations
 
 import json
+from typing import List
 from pathlib import Path
 import numpy as np
 import pandas as pd

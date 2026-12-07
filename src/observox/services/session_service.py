@@ -21,18 +21,33 @@ class SessionService:
     def __init__(self, db: DatabaseManager) -> None:
         self.db = db
 
-    def start_session(self, title: str) -> str:
+    def start_session(
+        self,
+        title: str,
+        subject: str = "General",
+        session_type: str = "lecture",
+        is_demo: bool = False,
+    ) -> str:
         """Create and start a new observation session.
 
         Args:
             title: Human-readable session title.
+            subject: Course or subject label.
+            session_type: Pedagogical mode ('lecture', 'interactive_seminar', etc.).
+            is_demo: True if this is a sandboxed synthetic demonstration session.
 
         Returns:
             str: Generated unique session identifier.
         """
-        session_id = f"sess-{datetime.now(timezone.utc).strftime('%Y%m%d-%H%M%S')}"
-        self.db.create_session(session_id, title)
-        logger.info("Session '%s' started with ID: %s", title, session_id)
+        session_id = f"sess-{datetime.now(timezone.utc).strftime('%Y%m%d-%H%M%S-%f')[:19]}"
+        self.db.create_session(
+            session_id,
+            title,
+            session_type=session_type,
+            subject=subject,
+            is_demo=is_demo,
+        )
+        logger.info("Session '%s' (subject='%s', is_demo=%s) started with ID: %s", title, subject, is_demo, session_id)
         return session_id
 
     def finalize_session(

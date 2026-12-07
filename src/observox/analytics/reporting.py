@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import csv
+import html
 import json
 from datetime import datetime, timezone
 from pathlib import Path
@@ -123,11 +124,12 @@ def generate_html_report(summary: Dict[str, Any]) -> str:
     Returns:
         str: Self-contained HTML report string.
     """
-    session_id = summary.get("session_id", "Unknown")
-    title = summary.get("title", "Classroom Observation Report")
+    session_id = html.escape(str(summary.get("session_id", "Unknown")))
+    title = html.escape(str(summary.get("title", "Classroom Observation Report")))
     duration_min = summary.get("duration_minutes", 0.0)
-    start_time = summary.get("start_time", "—")
-    session_type = summary.get("session_type", "lecture").replace("_", " ").title()
+    start_time = html.escape(str(summary.get("start_time", "—")))
+    session_type = html.escape(str(summary.get("session_type", "lecture")).replace("_", " ").title())
+    generated_at = html.escape(str(summary.get("report_generated_at", get_current_iso_timestamp())))
 
     att = summary.get("attendance", {})
     act = summary.get("activity", {})
@@ -136,12 +138,16 @@ def generate_html_report(summary: Dict[str, Any]) -> str:
     # Attendance table rows
     att_rows = ""
     for r in att.get("records", []):
-        status_color = "#10b981" if "present" in r.get("status", "").lower() else "#f59e0b"
+        status_raw = str(r.get("status", "Unknown"))
+        status_color = "#10b981" if "present" in status_raw.lower() else "#f59e0b"
+        r_name = html.escape(str(r.get("roster_name") or "Unmapped Anonymous Track"))
+        s_id = html.escape(str(r.get("student_id") or "—"))
+        conf_txt = "Confirmed" if r.get("is_confirmed") else "Observed Only"
         att_rows += f"""
         <tr>
-            <td>#{r.get('track_id', '?')}</td>
-            <td><strong>{r.get('roster_name', 'Anonymous')}</strong> ({r.get('student_id', '—')})</td>
-            <td><span style="color: {status_color}; font-weight: bold;">{r.get('status', 'Unknown')}</span></td>
+            <td>#P_{r.get('track_id', '?')}</td>
+            <td><strong>{r_name}</strong> ({s_id})</td>
+            <td><span style="color: {status_color}; font-weight: bold;">{html.escape(status_raw)}</span> <small>({conf_txt})</small></td>
             <td>{r.get('presence_percentage', 0.0):.1f}%</td>
             <td>{r.get('presence_duration_seconds', 0.0):.1f}s</td>
         </tr>
@@ -150,20 +156,21 @@ def generate_html_report(summary: Dict[str, Any]) -> str:
     # Recommendation list items
     rec_items = ""
     for r in recs:
-        prio_color = "#ef4444" if r.get("priority") == "Urgent" else "#f59e0b" if r.get("priority") == "Warning" else "#3b82f6"
+        prio = str(r.get("priority", "Medium"))
+        prio_color = "#ef4444" if prio == "Urgent" else "#f59e0b" if prio == "Warning" else "#3b82f6"
         rec_items += f"""
         <div style="border-left: 4px solid {prio_color}; padding: 10px 14px; margin-bottom: 12px; background: #f8fafc; border-radius: 4px;">
             <div style="display: flex; justify-content: space-between; font-size: 0.85rem; color: #64748b; margin-bottom: 4px;">
-                <span>Priority: <strong>{r.get('priority', 'Medium')}</strong> | Rule: {r.get('rule_source', '—')}</span>
+                <span>Priority: <strong>{html.escape(prio)}</strong> | Rule: {html.escape(str(r.get('rule_source', '—')))}</span>
                 <span>Time: {r.get('timestamp', 0.0):.1f}s</span>
             </div>
-            <div style="font-weight: 600; color: #1e293b; margin-bottom: 4px;">{r.get('condition', 'Observation')}</div>
-            <div style="font-size: 0.9rem; color: #475569; margin-bottom: 6px;">{r.get('explanation', '')}</div>
-            <div style="font-size: 0.9rem; color: #0284c7;"><strong>Suggested Action:</strong> {r.get('suggestion', '')}</div>
+            <div style="font-weight: 600; color: #1e293b; margin-bottom: 4px;">{html.escape(str(r.get('condition', 'Observation')))}</div>
+            <div style="font-size: 0.9rem; color: #475569; margin-bottom: 6px;">{html.escape(str(r.get('explanation', '')))}</div>
+            <div style="font-size: 0.9rem; color: #0284c7;"><strong>Suggested Action:</strong> {html.escape(str(r.get('suggestion', '')))}</div>
         </div>
         """
 
-    html = f"""<!DOCTYPE html>
+    html_doc = f"""<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -228,11 +235,12 @@ def generate_html_report(summary: Dict[str, Any]) -> str:
     </div>
 
     <div class="disclaimer">
-        <strong>Epistemic Notice:</strong> {summary.get('epistemic_disclaimer', 'Observable physical behavioral proxies only. Does not measure student cognition, attention, intelligence, or emotions.')}
+        <strong>Epistemic Notice:</strong> {html.escape(str(summary.get('epistemic_disclaimer', 'Observable physical behavioral proxies only. Does not measure student cognition, attention, intelligence, or emotions.')))}<br>
+        <small>Generated: {generated_at}</small>
     </div>
 </body>
 </html>"""
-    return html
+    return html_doc
 
 
 def generate_synthetic_demo_session(
@@ -242,13 +250,19 @@ def generate_synthetic_demo_session(
     """Generate a fully realized, non-judgmental synthetic demo session in SQLite.
 
     Guaranteed never to overwrite real attendance records. All participant records
-    and session entries are explicitly marked as synthetic demonstration data.
+    and session entries are explicitly tagged is_demo=True and separated from private sessions.
     """
-    demo_session_id = f"demo-session-{datetime.now(timezone.utc).strftime('%Y%m%d-%H%M%S')}"
+    demo_session_id = f"demo-session-{datetime.now(timezone.utc).strftime('%Y%m%d-%H%M%S-%f')[:19]}"
     duration_seconds = 600.0  # 10 minutes
 
-    # 1. Create session
-    db.create_session(session_id=demo_session_id, title=title)
+    # 1. Create session explicitly marked as synthetic demo
+    db.create_session(
+        session_id=demo_session_id,
+        title=title,
+        session_type="interactive_seminar",
+        subject="Synthetic Classroom Demo",
+        is_demo=True,
+    )
     db.update_session_status(
         session_id=demo_session_id,
         status=SessionStatus.COMPLETED.value,
@@ -274,8 +288,9 @@ def generate_synthetic_demo_session(
             notes=notes,
         )
 
-    # 3. Insert realistic synthetic fusion timeline
+    # 3. Insert realistic synthetic fusion timeline & acoustic metrics
     timeline_rows = []
+    audio_rows = []
     for i in range(20):  # 20 windows of 5.0s = 100s
         w_start = i * 5.0
         w_end = w_start + 5.0
@@ -295,7 +310,17 @@ def generate_synthetic_demo_session(
             "confidence": 0.92,
             "label": label,
         })
+        audio_rows.append({
+            "timestamp": w_end,
+            "window_start": w_start,
+            "window_end": w_end,
+            "rms_energy": 0.048 if aud > 0.5 else 0.012,
+            "zero_crossing_rate": 0.075 if aud > 0.5 else 0.032,
+            "activity_detected": aud > 0.4,
+            "noise_level": "moderate" if aud > 0.5 else "low",
+        })
     db.record_fusion_scores_batch(demo_session_id, timeline_rows)
+    db.record_audio_metrics_batch(demo_session_id, audio_rows)
 
     # 4. Insert realistic attendance (3 present, 1 insufficient, 1 pending)
     attendance_records = [

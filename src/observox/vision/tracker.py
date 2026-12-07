@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from enum import Enum
 import math
-from typing import Dict, List, Optional, Set, Tuple
+from typing import Any, Dict, List, Optional, Set, Tuple
 
 from observox.config.logging_config import get_logger
 from observox.core.schemas.vision import (

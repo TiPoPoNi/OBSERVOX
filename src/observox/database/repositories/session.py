@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
+from datetime import datetime, timedelta, timezone
 import json
-from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 from observox.config.logging_config import get_logger
@@ -24,25 +24,52 @@ class SessionRepository(BaseRepository):
         session_type: str = "lecture",
         owner_id: str = "guest_instructor",
         settings: Optional[Dict[str, Any]] = None,
+        subject: str = "General",
+        is_demo: bool = False,
     ) -> Dict[str, Any]:
-        """Create a new session record with ownership and metadata."""
+        """Create a new session record with ownership, subject, and synthetic-demo isolation flag."""
         now = get_current_iso_timestamp()
         settings_str = json.dumps(settings or {})
+        demo_int = 1 if is_demo else 0
 
         query = """
-            INSERT INTO sessions (id, title, start_time, duration_seconds, status, created_at, updated_at, session_type, owner_id, settings_json)
-            VALUES (?, ?, ?, 0.0, ?, ?, ?, ?, ?, ?);
+            INSERT INTO sessions (
+                id, title, start_time, duration_seconds, status,
+                created_at, updated_at, session_type, owner_id, settings_json, subject, is_demo
+            )
+            VALUES (?, ?, ?, 0.0, ?, ?, ?, ?, ?, ?, ?, ?);
         """
-        params = (session_id, title, now, SessionStatus.ACTIVE.value, now, now, session_type, owner_id, settings_str)
+        params = (
+            session_id,
+            title,
+            now,
+            SessionStatus.ACTIVE.value,
+            now,
+            now,
+            session_type,
+            owner_id,
+            settings_str,
+            subject,
+            demo_int,
+        )
 
         with get_connection(self.db_path) as conn:
             conn.execute(query, params)
 
-        logger.info("Created session %s ('%s', type='%s', owner='%s')", session_id, title, session_type, owner_id)
+        logger.info(
+            "Created session %s ('%s', subject='%s', type='%s', is_demo=%s)",
+            session_id,
+            title,
+            subject,
+            session_type,
+            is_demo,
+        )
         return {
             "id": session_id,
             "session_id": session_id,
             "title": title,
+            "subject": subject,
+            "is_demo": bool(demo_int),
             "session_type": session_type,
             "owner_id": owner_id,
             "settings": settings or {},
@@ -59,6 +86,8 @@ class SessionRepository(BaseRepository):
         row = self.fetch_one(query, (session_id,))
         if row:
             row["session_id"] = row.get("id")
+            row["is_demo"] = bool(row.get("is_demo", 0))
+            row["subject"] = row.get("subject") or "General"
             if "settings_json" in row and isinstance(row["settings_json"], str):
                 try:
                     row["settings"] = json.loads(row["settings_json"])
@@ -73,8 +102,10 @@ class SessionRepository(BaseRepository):
         status: Optional[str] = None,
         session_type: Optional[str] = None,
         owner_id: Optional[str] = None,
+        is_demo: Optional[bool] = None,
+        subject: Optional[str] = None,
     ) -> List[Dict[str, Any]]:
-        """List sessions sorted by start time descending with pagination and filters."""
+        """List sessions sorted by creation time descending with pagination and filters."""
         conditions = []
         params: List[Any] = []
 
@@ -87,6 +118,12 @@ class SessionRepository(BaseRepository):
         if owner_id:
             conditions.append("owner_id = ?")
             params.append(owner_id)
+        if is_demo is not None:
+            conditions.append("is_demo = ?")
+            params.append(1 if is_demo else 0)
+        if subject:
+            conditions.append("subject = ?")
+            params.append(subject)
 
         where_clause = f"WHERE {' AND '.join(conditions)}" if conditions else ""
         query = f"SELECT * FROM sessions {where_clause} ORDER BY created_at DESC LIMIT ? OFFSET ?;"
@@ -95,6 +132,8 @@ class SessionRepository(BaseRepository):
         rows = self.fetch_all(query, tuple(params))
         for row in rows:
             row["session_id"] = row.get("id")
+            row["is_demo"] = bool(row.get("is_demo", 0))
+            row["subject"] = row.get("subject") or "General"
             if "settings_json" in row and isinstance(row["settings_json"], str):
                 try:
                     row["settings"] = json.loads(row["settings_json"])
@@ -107,6 +146,7 @@ class SessionRepository(BaseRepository):
         status: Optional[str] = None,
         session_type: Optional[str] = None,
         owner_id: Optional[str] = None,
+        is_demo: Optional[bool] = None,
     ) -> int:
         """Count total sessions matching filter criteria."""
         conditions = []
@@ -121,6 +161,9 @@ class SessionRepository(BaseRepository):
         if owner_id:
             conditions.append("owner_id = ?")
             params.append(owner_id)
+        if is_demo is not None:
+            conditions.append("is_demo = ?")
+            params.append(1 if is_demo else 0)
 
         where_clause = f"WHERE {' AND '.join(conditions)}" if conditions else ""
         query = f"SELECT COUNT(*) as count FROM sessions {where_clause};"
@@ -182,7 +225,7 @@ class SessionRepository(BaseRepository):
                 end_dt = datetime.fromisoformat(end_ts.replace("Z", "+00:00"))
                 dur = max(0.0, (end_dt - start_dt).total_seconds())
             except Exception:
-                dur = float(session.get("duration_seconds", 0.0))
+                dur = float(session.get("duration_seconds") or 0.0)
 
         self.update_session_status(
             session_id=session_id,
@@ -205,17 +248,7 @@ class SessionRepository(BaseRepository):
         return rows
 
     def delete_session(self, session_id: str) -> bool:
-        """Permanently delete a session and all its cascading records from the database.
-
-        Foreign keys CASCADE will delete:
-        - attendance_records
-        - participants
-        - tracking_events
-        - audio_metrics
-        - fusion_scores
-        - recommendations
-        - instructor_feedback
-        """
+        """Permanently delete a session and all its cascading records from the database."""
         with get_connection(self.db_path) as conn:
             cursor = conn.execute("DELETE FROM sessions WHERE id = ?;", (session_id,))
             deleted = cursor.rowcount > 0
@@ -228,7 +261,6 @@ class SessionRepository(BaseRepository):
         """Purge sessions older than retention_days according to data retention policy."""
         if retention_days <= 0:
             return 0
-        from datetime import datetime, timedelta, timezone
         cutoff = datetime.now(timezone.utc) - timedelta(days=retention_days)
         cutoff_iso = cutoff.isoformat()
 
@@ -244,9 +276,13 @@ class SessionRepository(BaseRepository):
         """Compute aggregated statistics for system dashboard overview."""
         with get_connection(self.db_path) as conn:
             total_sessions = conn.execute("SELECT COUNT(*) FROM sessions;").fetchone()[0]
+            demo_sessions = conn.execute("SELECT COUNT(*) FROM sessions WHERE is_demo = 1;").fetchone()[0]
             total_records = conn.execute("SELECT COUNT(*) FROM attendance_records;").fetchone()[0]
+            confirmed_records = conn.execute(
+                "SELECT COUNT(*) FROM attendance_records WHERE is_confirmed = 1 OR LOWER(status) LIKE 'confirmed%';"
+            ).fetchone()[0]
             avg_presence_row = conn.execute(
-                "SELECT AVG(presence_percentage) FROM attendance_records WHERE LOWER(status) = 'present';"
+                "SELECT AVG(presence_percentage) FROM attendance_records WHERE LOWER(status) LIKE '%present%';"
             ).fetchone()
             avg_presence = (
                 avg_presence_row[0]
@@ -256,6 +292,9 @@ class SessionRepository(BaseRepository):
 
         return {
             "total_sessions": total_sessions,
+            "demo_sessions": demo_sessions,
+            "private_sessions": max(0, total_sessions - demo_sessions),
             "total_attendance_records": total_records,
+            "confirmed_attendance_records": confirmed_records,
             "avg_presence_percentage": round(float(avg_presence), 1),
         }

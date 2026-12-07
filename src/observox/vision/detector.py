@@ -37,6 +37,7 @@ class FaceDetectorWrapper:
         min_detection_confidence: float = 0.5,
         auto_enhance_lighting: bool = True,
         min_blur_score: float = 60.0,
+        allow_network_download: bool = False,
     ) -> None:
         """Initialize the local FaceDetector.
 
@@ -45,6 +46,8 @@ class FaceDetectorWrapper:
             min_detection_confidence: Minimum score threshold (0.0 to 1.0).
             auto_enhance_lighting: Whether to automatically apply CLAHE on low-light/backlit frames.
             min_blur_score: Laplacian variance threshold for blur identification.
+            allow_network_download: Opt-in flag to download model weights if missing locally.
+                Defaults to False to enforce strictly offline execution.
 
         Raises:
             ModelNotFoundError: If the model file is not present locally.
@@ -55,18 +58,25 @@ class FaceDetectorWrapper:
         self.min_blur_score = min_blur_score
 
         if not self.model_path.exists():
-            try:
-                import urllib.request
-                self.model_path.parent.mkdir(parents=True, exist_ok=True)
-                url = "https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/1/blaze_face_short_range.task"
-                logger.info("Local model not found at '%s'. Downloading MediaPipe weights...", self.model_path)
-                urllib.request.urlretrieve(url, str(self.model_path))
-            except Exception as e:
-                logger.warning("Auto-download of face detector model failed: %s", e)
+            if allow_network_download:
+                try:
+                    import urllib.request
+
+                    self.model_path.parent.mkdir(parents=True, exist_ok=True)
+                    url = "https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/1/blaze_face_short_range.task"
+                    logger.info("Local model not found at '%s'. Downloading MediaPipe weights...", self.model_path)
+                    urllib.request.urlretrieve(url, str(self.model_path))
+                except Exception as e:
+                    logger.warning("Auto-download of face detector model failed: %s", e)
+                    raise ModelNotFoundError(
+                        f"MediaPipe face detector model file not found at '{self.model_path}'. "
+                        "Run `python scripts/setup_models.py` or download into data/models/ before starting."
+                    ) from e
+            else:
                 raise ModelNotFoundError(
                     f"MediaPipe face detector model file not found at '{self.model_path}'. "
-                    "Download the offline model file into data/models/ before starting."
-                ) from e
+                    "Offline mode is active; run `python scripts/setup_models.py` to stage the model locally."
+                )
 
         logger.info(
             "Initializing MediaPipe FaceDetector using model '%s' (min_confidence=%.2f, auto_enhance=%s)",
